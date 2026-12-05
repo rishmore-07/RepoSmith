@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=78.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reposmith"
+version = "0.1.0"
+description = "Automated proof-carrying coding benchmark factory for Innodata AI Hackathon Track 1"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "harbor==0.25.*",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "python-dotenv>=1.0",
+    "rich>=14.0",
+    "typer>=0.15",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.14",
+    "pytest>=8.3",
+    "ruff>=0.11",
+]
+
+[project.scripts]
+reposmith = "reposmith.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["reposmith*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "docker: integration tests that require a running Docker daemon and Harbor container execution",
+    "slow: tests that take longer than a few seconds",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["reposmith", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["reposmith", "tests"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["harbor.*"]
+ignore_missing_imports = true

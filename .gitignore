@@ -1,0 +1,34 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets & local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Isolated upstream clones, trial outputs, caches, and evidence artifacts
+workspaces/
+outputs/
+jobs/
+runs/
+.harbor/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

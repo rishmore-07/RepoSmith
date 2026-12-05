@@ -1,0 +1,42 @@
+name: RepoSmith CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  quality-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check no .env file is committed
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "ERROR: .env must never be committed to Git."
+            exit 1
+          fi
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install RepoSmith and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Verify Harbor CLI version
+        run: harbor --version
+
+      - name: Lint with ruff
+        run: ruff check reposmith tests
+
+      - name: Type-check with mypy
+        run: mypy reposmith tests
+
+      - name: Run unit tests (excluding Docker tests)
+        run: pytest -m "not docker"

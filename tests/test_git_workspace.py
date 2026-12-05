@@ -1,0 +1,64 @@
+"""Tests for Git repository ingestion, commit pinning, and isolated worktrees."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from reposmith.config import DEFAULT_BASE_COMMIT, DEFAULT_UPSTREAM_URL
+from reposmith.sandbox.git_workspace import GitWorkspaceError, GitWorkspaceManager
+
+CLICK_WS = Path(__file__).resolve().parent.parent / "workspaces" / "click"
+
+
+def test_rejects_unapproved_repository(tmp_path: Path) -> None:
+    mgr = GitWorkspaceManager(tmp_path)
+    with pytest.raises(GitWorkspaceError, match="not in approved list"):
+        mgr.ensure_pinned_clone(
+            upstream_url="https://github.com/pallets/flask",
+            base_commit=DEFAULT_BASE_COMMIT,
+            workspace_dir=Path("flask"),
+        )
+
+
+def test_rejects_invalid_commit_sha(tmp_path: Path) -> None:
+    mgr = GitWorkspaceManager(tmp_path)
+    with pytest.raises(GitWorkspaceError, match="40-char hex SHA"):
+        mgr.ensure_pinned_clone(
+            upstream_url=DEFAULT_UPSTREAM_URL,
+            base_commit="8.5.1",
+            workspace_dir=Path("click"),
+        )
+
+
+def test_rejects_workspace_path_traversal(tmp_path: Path) -> None:
+    mgr = GitWorkspaceManager(tmp_path)
+    with pytest.raises(ValueError, match="escapes trusted root"):
+        mgr.resolve_workspace_path(Path("../outside"))
+
+
+@pytest.mark.skipif(not (CLICK_WS / ".git").exists(), reason="Click workspace not cloned")
+def test_click_pinned_snapshot_and_isolated_worktree(tmp_path: Path) -> None:
+    workspaces_root = CLICK_WS.parent
+    mgr = GitWorkspaceManager(workspaces_root)
+    snapshot = mgr.ensure_pinned_clone(
+        upstream_url=DEFAULT_UPSTREAM_URL,
+        base_commit=DEFAULT_BASE_COMMIT,
+        workspace_dir=Path("click"),
+    )
+    assert snapshot.base_commit == DEFAULT_BASE_COMMIT
+    assert len(snapshot.tree_hash) == 40
+    assert snapshot.license_name == "BSD-3-Clause"
+    assert snapshot.python_requires == ">=3.10"
+
+    wt_rel = Path(f"test-wt-{tmp_path.name}")
+    wt_path = mgr.create_isolated_worktree(
+        base_repo_dir=Path("click"),
+        worktree_dir=wt_rel,
+        base_commit=DEFAULT_BASE_COMMIT,
+    )
+    try:
+        assert (wt_path / "src" / "click" / "__init__.py").is_file()
+    finally:
+        mgr.remove_isolated_worktree(base_repo_dir=Path("click"), worktree_dir=wt_rel)
+        assert not wt_path.exists()
