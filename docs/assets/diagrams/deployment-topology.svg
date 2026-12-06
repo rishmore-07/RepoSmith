@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="100%" role="img" aria-label="Deployment Topology &amp; Security Boundaries">
+<title>Deployment Topology &amp; Security Boundaries</title>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+  </marker>
+</defs>
+<rect width="1120" height="380" rx="12" fill="#0b1120" stroke="#334155"/>
+<text x="28" y="34" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">Deployment Topology (OneDrive Build Context &amp; Runtime Isolation)</text>
+<rect x="28" y="80" width="320" height="118" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="28" y="80" width="4" height="118" rx="2" fill="#3b82f6"/>
+<text x="42" y="101" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Windows Host (OneDrive Workspace)</text>
+<text x="42" y="118" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">scripts/docker_context.py streams clean PAX tar</text>
+<rect x="400" y="80" width="340" height="118" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="400" y="80" width="4" height="118" rx="2" fill="#14b8a6"/>
+<text x="414" y="101" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">App Container (reposmith_app :8050)</text>
+<text x="414" y="118" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Non-root USER reposmith · cap_drop ALL · Safe Mode</text>
+<rect x="792" y="80" width="300" height="118" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="792" y="80" width="4" height="118" rx="2" fill="#10b981"/>
+<text x="806" y="101" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Harbor Sandboxes (Sibling Linux)</text>
+<text x="806" y="118" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">--network=none · non-root · zero API keys</text>
+<line x1="348" y1="139" x2="398" y2="139" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<line x1="740" y1="139" x2="790" y2="139" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+<rect x="28" y="232" width="510" height="110" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="28" y="232" width="4" height="110" rx="2" fill="#10b981"/>
+<text x="42" y="253" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Default Safe Mode (docker-compose.yml)</text>
+<text x="42" y="270" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">No host /var/run/docker.sock mount · UI, Demo, Inspect, Exports &amp; Audit enabled</text>
+<rect x="572" y="232" width="520" height="110" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="572" y="232" width="4" height="110" rx="2" fill="#f59e0b"/>
+<text x="586" y="253" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Opt-In Harbor Mode (docker-compose.harbor.yml)</text>
+<text x="586" y="270" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Explicit socket mount for sibling Harbor runs (single-tenant workstation only)</text>
+</svg>

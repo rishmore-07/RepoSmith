@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 320" width="100%" role="img" aria-label="Autonomous Repair Iteration Timeline">
+<title>Autonomous Repair Iteration Timeline</title>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+  </marker>
+</defs>
+<rect width="1120" height="320" rx="12" fill="#0b1120" stroke="#334155"/>
+<text x="28" y="34" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">Bounded AI Test Repair Timeline (imp-20261205-152408-728c5b)</text>
+<text x="28" y="54" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Total Repair Loop: 13,241 LLM tokens (9,307 prompt + 3,934 completion) · Total run w/ Harbor: 265.7s</text>
+<rect x="28" y="82" width="248" height="190" rx="8" fill="#111827" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="42" y="110" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700">Initial Audit</text>
+<text x="42" y="138" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">16/23 killed (69.57%)</text>
+<text x="42" y="168" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">7 survived in BadParameter.to_dict</text>
+<text x="42" y="248" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">24.7s · 0 tokens</text>
+<line x1="278" y1="177" x2="296" y2="177" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="298" y="82" width="248" height="190" rx="8" fill="#111827" stroke="#ef4444" stroke-width="1.5"/>
+<text x="312" y="110" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700">Iteration 1</text>
+<text x="312" y="138" fill="#ef4444" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">REJECTED (Oracle Gate)</text>
+<text x="312" y="168" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">Passed 2/4: assumed tuple preserved</text>
+<text x="312" y="248" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">12.0s · 3,533 tok</text>
+<line x1="548" y1="177" x2="566" y2="177" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="568" y="82" width="248" height="190" rx="8" fill="#111827" stroke="#ef4444" stroke-width="1.5"/>
+<text x="582" y="110" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700">Iteration 2</text>
+<text x="582" y="138" fill="#ef4444" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">REJECTED (Oracle Gate)</text>
+<text x="582" y="168" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">Passed 3/4: root ctx command_path=&#x27;&#x27;</text>
+<text x="582" y="248" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">13.2s · 4,813 tok</text>
+<line x1="818" y1="177" x2="836" y2="177" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="838" y="82" width="248" height="190" rx="8" fill="#111827" stroke="#10b981" stroke-width="1.5"/>
+<text x="852" y="110" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700">Iteration 3</text>
+<text x="852" y="138" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">ACCEPTED (100.00%)</text>
+<text x="852" y="168" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">23/23 killed + Harbor NOP 0.0 / Ora 1.0</text>
+<text x="852" y="248" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">32.5s · 4,895 tok</text>
+</svg>

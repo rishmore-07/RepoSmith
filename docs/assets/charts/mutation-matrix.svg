@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 560" width="100%" role="img" aria-label="23-Mutant Adversarial Matrix Before vs After Repair">
+<title>23-Mutant Adversarial Matrix Before vs After Repair</title>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+  </marker>
+</defs>
+<rect width="1160" height="560" rx="12" fill="#0b1120" stroke="#334155"/>
+<text x="28" y="34" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">23-Mutant Matrix — click-exception-structured-payload</text>
+<text x="28" y="54" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Before Repair: 16/23 killed, 7 survived (69.57%)   |   After Iteration 3 Repair: 23/23 killed, 0 survived (100.00%)   |   0 mutants excluded</text>
+<text x="28" y="86" fill="#f59e0b" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">BEFORE REPAIR (69.57% — 16 killed / 7 survived)</text>
+<rect x="28" y="102" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="36" y="120" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-001-inco</text>
+<text x="36" y="137" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="36" y="151" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L50 incomplete_im</text>
+<rect x="164" y="102" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="172" y="120" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-002-inco</text>
+<text x="172" y="137" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="172" y="151" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L57 incomplete_im</text>
+<rect x="300" y="102" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="308" y="120" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-003-inco</text>
+<text x="308" y="137" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="308" y="151" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L95 incomplete_im</text>
+<rect x="436" y="102" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="444" y="120" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-004-inco</text>
+<text x="444" y="137" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="444" y="151" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L159 incomplete_im</text>
+<rect x="28" y="170" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="36" y="188" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-005-inco</text>
+<text x="36" y="205" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="36" y="219" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L51 incorrect_ret</text>
+<rect x="164" y="170" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="172" y="188" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-006-inco</text>
+<text x="172" y="205" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="172" y="219" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L58 incorrect_ret</text>
+<rect x="300" y="170" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="308" y="188" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-007-miss</text>
+<text x="308" y="205" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="308" y="219" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L96 missing_logic</text>
+<rect x="436" y="170" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="444" y="188" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-008-inco</text>
+<text x="444" y="205" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="444" y="219" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L97 incorrect_con</text>
+<rect x="28" y="238" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="36" y="256" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-009-inco</text>
+<text x="36" y="273" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="36" y="287" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L99 incorrect_ret</text>
+<rect x="164" y="238" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="172" y="256" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-010-inco</text>
+<text x="172" y="273" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="172" y="287" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L99 incorrect_ret</text>
+<rect x="300" y="238" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="308" y="256" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-011-miss</text>
+<text x="308" y="273" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="308" y="287" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L160 missing_logic</text>
+<rect x="436" y="238" width="128" height="58" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="444" y="256" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-012-inco</text>
+<text x="444" y="273" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SURVIVED</text>
+<text x="444" y="287" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L161 incorrect_con</text>
+<rect x="28" y="306" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="36" y="324" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-013-inco</text>
+<text x="36" y="341" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="36" y="355" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L169 incorrect_ret</text>
+<rect x="164" y="306" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="172" y="324" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-014-inco</text>
+<text x="172" y="341" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="172" y="355" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L169 incorrect_ret</text>
+<rect x="300" y="306" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="308" y="324" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-015-inco</text>
+<text x="308" y="341" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="308" y="355" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L51 incomplete_im</text>
+<rect x="436" y="306" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="444" y="324" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-016-inco</text>
+<text x="444" y="341" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="444" y="355" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L97 incorrect_con</text>
+<rect x="28" y="374" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="36" y="392" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-017-miss</text>
+<text x="36" y="409" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="36" y="423" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L98 missing_logic</text>
+<rect x="164" y="374" width="128" height="58" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="172" y="392" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-018-inco</text>
+<text x="172" y="409" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SURVIVED</text>
+<text x="172" y="423" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L161 incorrect_con</text>
+<rect x="300" y="374" width="128" height="58" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="308" y="392" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-019-miss</text>
+<text x="308" y="409" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SURVIVED</text>
+<text x="308" y="423" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L162 missing_logic</text>
+<rect x="436" y="374" width="128" height="58" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="444" y="392" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-020-inco</text>
+<text x="444" y="409" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SURVIVED</text>
+<text x="444" y="423" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L167 incorrect_con</text>
+<rect x="28" y="442" width="128" height="58" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="36" y="460" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-021-inco</text>
+<text x="36" y="477" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SURVIVED</text>
+<text x="36" y="491" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L167 incorrect_con</text>
+<rect x="164" y="442" width="128" height="58" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="172" y="460" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-022-miss</text>
+<text x="172" y="477" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SURVIVED</text>
+<text x="172" y="491" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L168 missing_logic</text>
+<rect x="300" y="442" width="128" height="58" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="308" y="460" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-023-inco</text>
+<text x="308" y="477" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SURVIVED</text>
+<text x="308" y="491" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L164 incorrect_con</text>
+<text x="590" y="86" fill="#10b981" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">AFTER REPAIR (100.00% — 23 killed / 0 survived)</text>
+<rect x="590" y="102" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="598" y="120" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-001-inco</text>
+<text x="598" y="137" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="598" y="151" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L50 incomplete_im</text>
+<rect x="726" y="102" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="734" y="120" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-002-inco</text>
+<text x="734" y="137" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="734" y="151" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L57 incomplete_im</text>
+<rect x="862" y="102" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="870" y="120" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-003-inco</text>
+<text x="870" y="137" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="870" y="151" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L95 incomplete_im</text>
+<rect x="998" y="102" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="1006" y="120" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-004-inco</text>
+<text x="1006" y="137" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="1006" y="151" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L159 incomplete_im</text>
+<rect x="590" y="170" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="598" y="188" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-005-inco</text>
+<text x="598" y="205" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="598" y="219" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L51 incorrect_ret</text>
+<rect x="726" y="170" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="734" y="188" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-006-inco</text>
+<text x="734" y="205" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="734" y="219" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L58 incorrect_ret</text>
+<rect x="862" y="170" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="870" y="188" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-007-miss</text>
+<text x="870" y="205" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="870" y="219" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L96 missing_logic</text>
+<rect x="998" y="170" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="1006" y="188" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-008-inco</text>
+<text x="1006" y="205" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="1006" y="219" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L97 incorrect_con</text>
+<rect x="590" y="238" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="598" y="256" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-009-inco</text>
+<text x="598" y="273" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="598" y="287" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L99 incorrect_ret</text>
+<rect x="726" y="238" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="734" y="256" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-010-inco</text>
+<text x="734" y="273" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="734" y="287" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L99 incorrect_ret</text>
+<rect x="862" y="238" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="870" y="256" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-011-miss</text>
+<text x="870" y="273" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="870" y="287" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L160 missing_logic</text>
+<rect x="998" y="238" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="1006" y="256" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-012-inco</text>
+<text x="1006" y="273" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED*</text>
+<text x="1006" y="287" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L161 incorrect_con</text>
+<rect x="590" y="306" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="598" y="324" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-013-inco</text>
+<text x="598" y="341" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="598" y="355" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L169 incorrect_ret</text>
+<rect x="726" y="306" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="734" y="324" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-014-inco</text>
+<text x="734" y="341" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="734" y="355" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L169 incorrect_ret</text>
+<rect x="862" y="306" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="870" y="324" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-015-inco</text>
+<text x="870" y="341" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="870" y="355" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L51 incomplete_im</text>
+<rect x="998" y="306" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="1006" y="324" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-016-inco</text>
+<text x="1006" y="341" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="1006" y="355" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L97 incorrect_con</text>
+<rect x="590" y="374" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="598" y="392" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-017-miss</text>
+<text x="598" y="409" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED</text>
+<text x="598" y="423" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L98 missing_logic</text>
+<rect x="726" y="374" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="734" y="392" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-018-inco</text>
+<text x="734" y="409" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED*</text>
+<text x="734" y="423" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L161 incorrect_con</text>
+<rect x="862" y="374" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="870" y="392" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-019-miss</text>
+<text x="870" y="409" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED*</text>
+<text x="870" y="423" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L162 missing_logic</text>
+<rect x="998" y="374" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="1006" y="392" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-020-inco</text>
+<text x="1006" y="409" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED*</text>
+<text x="1006" y="423" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L167 incorrect_con</text>
+<rect x="590" y="442" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="598" y="460" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-021-inco</text>
+<text x="598" y="477" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED*</text>
+<text x="598" y="491" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L167 incorrect_con</text>
+<rect x="726" y="442" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="734" y="460" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-022-miss</text>
+<text x="734" y="477" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED*</text>
+<text x="734" y="491" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L168 missing_logic</text>
+<rect x="862" y="442" width="128" height="58" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+<text x="870" y="460" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">mut-023-inco</text>
+<text x="870" y="477" fill="#10b981" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KILLED*</text>
+<text x="870" y="491" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">L164 incorrect_con</text>
+<text x="28" y="534" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">* Highlighted mutants (mut-012, mut-018, mut-019, mut-020, mut-021, mut-022, mut-023) originally survived in BadParameter.to_dict and were killed after Iteration 3.</text>
+</svg>

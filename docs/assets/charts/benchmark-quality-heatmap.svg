@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 410" width="100%" role="img" aria-label="Benchmark Quality Gate Heatmap">
+<title>Benchmark Quality Gate Heatmap</title>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+  </marker>
+</defs>
+<rect width="1160" height="410" rx="12" fill="#0b1120" stroke="#334155"/>
+<text x="28" y="34" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">Task-by-Quality-Gate Heatmap (Verified Export Bundle)</text>
+<text x="28" y="54" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Amber indicates initial 69.57% before autonomous test repair (100% after); 0 mutants excluded</text>
+<text x="394.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SPEC</text>
+<text x="466.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">PATCH</text>
+<text x="538.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">BASE</text>
+<text x="610.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">ORA</text>
+<text x="682.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">REG</text>
+<text x="754.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">MUT</text>
+<text x="826.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">H-NOP</text>
+<text x="898.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">H-ORA</text>
+<text x="970.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SEC</text>
+<text x="1042.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">HASH</text>
+<text x="1114.0" y="82" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">REPLAY</text>
+<text x="28" y="123" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">click-exception-structured-payload</text>
+<rect x="360" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="394.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="432" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="466.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">CLEAN</text>
+<rect x="504" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="538.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0/F</text>
+<rect x="576" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="610.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="648" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="682.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">556</text>
+<rect x="720" y="96" width="68" height="44" rx="6" fill="#78350f" stroke="#f59e0b"/>
+<text x="754.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">70->100</text>
+<rect x="792" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="826.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0.0</text>
+<rect x="864" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="898.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">1.0</text>
+<rect x="936" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="970.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0</text>
+<rect x="1008" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1042.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">SHA</text>
+<rect x="1080" y="96" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1114.0" y="122" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<text x="28" y="171" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">context-persistent-state</text>
+<rect x="360" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="394.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="432" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="466.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">CLEAN</text>
+<rect x="504" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="538.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0/F</text>
+<rect x="576" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="610.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="648" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="682.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">556</text>
+<rect x="720" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="754.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">3/3</text>
+<rect x="792" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="826.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0.0</text>
+<rect x="864" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="898.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">1.0</text>
+<rect x="936" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="970.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0</text>
+<rect x="1008" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1042.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">SHA</text>
+<rect x="1080" y="144" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1114.0" y="170" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<text x="28" y="219" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">param-type-resolution-fallback-hook</text>
+<rect x="360" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="394.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="432" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="466.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">CLEAN</text>
+<rect x="504" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="538.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0/F</text>
+<rect x="576" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="610.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="648" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="682.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">556</text>
+<rect x="720" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="754.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">9/9</text>
+<rect x="792" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="826.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0.0</text>
+<rect x="864" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="898.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">1.0</text>
+<rect x="936" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="970.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0</text>
+<rect x="1008" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1042.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">SHA</text>
+<rect x="1080" y="192" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1114.0" y="218" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<text x="28" y="267" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">schema-introspection-descriptor-to-shellcomplete</text>
+<rect x="360" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="394.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="432" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="466.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">CLEAN</text>
+<rect x="504" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="538.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0/F</text>
+<rect x="576" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="610.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="648" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="682.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">556</text>
+<rect x="720" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="754.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">6/6</text>
+<rect x="792" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="826.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0.0</text>
+<rect x="864" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="898.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">1.0</text>
+<rect x="936" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="970.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0</text>
+<rect x="1008" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1042.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">SHA</text>
+<rect x="1080" y="240" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1114.0" y="266" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<text x="28" y="315" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">shell-completion-filtering-middleware</text>
+<rect x="360" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="394.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="432" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="466.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">CLEAN</text>
+<rect x="504" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="538.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0/F</text>
+<rect x="576" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="610.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+<rect x="648" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="682.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">556</text>
+<rect x="720" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="754.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">4/4</text>
+<rect x="792" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="826.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0.0</text>
+<rect x="864" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="898.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">1.0</text>
+<rect x="936" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="970.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">0</text>
+<rect x="1008" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1042.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">SHA</text>
+<rect x="1080" y="288" width="68" height="44" rx="6" fill="#064e3b" stroke="#10b981"/>
+<text x="1114.0" y="314" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PASS</text>
+</svg>

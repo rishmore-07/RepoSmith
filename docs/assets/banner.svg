@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" role="img" aria-label="RepoSmith Hero Banner">
+<title>RepoSmith Hero Banner</title>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+  </marker>
+</defs>
+<rect width="1200" height="320" rx="12" fill="#0b1120" stroke="#334155"/>
+<text x="52" y="72" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" letter-spacing="1.5">TEAM PENGUINS  ·  INNODATA AI HACKATHON  ·  TRACK 1: CODING TASK FACTORY</text>
+<text x="52" y="132" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="800" letter-spacing="-1">RepoSmith</text>
+<text x="52" y="170" fill="#14b8a6" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600">Don&apos;t just generate coding tasks. Prove that they work.</text>
+<text x="52" y="204" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14">Self-improving adversarial coding task factory turning pinned Git repositories into verified Harbor benchmarks.</text>
+<rect x="52" y="232" width="198" height="58" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="52" y="232" width="4" height="58" rx="2" fill="#3b82f6"/>
+<text x="66" y="253" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Pinned Repo</text>
+<text x="66" y="270" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Click 8.5.1 AST</text>
+<line x1="252" y1="261" x2="272" y2="261" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="276" y="232" width="198" height="58" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="276" y="232" width="4" height="58" rx="2" fill="#38bdf8"/>
+<text x="290" y="253" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Spec + Author</text>
+<text x="290" y="270" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Isolated Contexts</text>
+<line x1="476" y1="261" x2="496" y2="261" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="500" y="232" width="198" height="58" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="500" y="232" width="4" height="58" rx="2" fill="#f59e0b"/>
+<text x="514" y="253" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">AST Mutants</text>
+<text x="514" y="270" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Attack Solution</text>
+<line x1="700" y1="261" x2="720" y2="261" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="724" y="232" width="198" height="58" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="724" y="232" width="4" height="58" rx="2" fill="#14b8a6"/>
+<text x="738" y="253" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">AI Repair Loop</text>
+<text x="738" y="270" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">69.57% → 100%</text>
+<line x1="924" y1="261" x2="944" y2="261" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="948" y="232" width="198" height="58" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="948" y="232" width="4" height="58" rx="2" fill="#10b981"/>
+<text x="962" y="253" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Harbor Export</text>
+<text x="962" y="270" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">5/5 Verified ZIP</text>
+<path d="M 822 232 C 822 214, 598 214, 598 230" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-amber)"/>
+</svg>

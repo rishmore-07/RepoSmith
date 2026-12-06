@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="100%" role="img" aria-label="RepoSmith High-Level System Architecture">
+<title>RepoSmith High-Level System Architecture</title>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+  </marker>
+</defs>
+<rect width="1120" height="420" rx="12" fill="#0b1120" stroke="#334155"/>
+<text x="28" y="34" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">RepoSmith High-Level Architecture</text>
+<text x="28" y="54" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Layered control plane combining LLM synthesis with deterministic validation and isolated Harbor sandboxes</text>
+<rect x="28" y="76" width="320" height="74" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="28" y="76" width="4" height="74" rx="2" fill="#38bdf8"/>
+<text x="42" y="97" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">User Interfaces</text>
+<text x="42" y="114" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">React 19 Dashboard (:8050) · Typer CLI · Guided Demo</text>
+<rect x="390" y="76" width="330" height="74" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="390" y="76" width="4" height="74" rx="2" fill="#3b82f6"/>
+<text x="404" y="97" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Application Control Plane</text>
+<text x="404" y="114" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">FastAPI · Pydantic Schemas · SSE Stream · Checkpoints</text>
+<rect x="762" y="76" width="330" height="74" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="762" y="76" width="4" height="74" rx="2" fill="#14b8a6"/>
+<text x="776" y="97" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Model Providers &amp; Budget</text>
+<text x="776" y="114" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Gemini / OpenAI Adapters · Explicit Fallback · SHA Cache</text>
+<line x1="348" y1="113" x2="388" y2="113" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<line x1="720" y1="113" x2="760" y2="113" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="28" y="186" width="320" height="82" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="28" y="186" width="4" height="82" rx="2" fill="#3b82f6"/>
+<text x="42" y="207" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Repository Intelligence</text>
+<text x="42" y="224" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Git Pinning · AST Mapper · Dep Graph · Novelty Check</text>
+<rect x="390" y="186" width="330" height="82" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="390" y="186" width="4" height="82" rx="2" fill="#38bdf8"/>
+<text x="404" y="207" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Multi-Agent Orchestrator</text>
+<text x="404" y="224" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Analyst · Architect · Spec · Solution · Test · Repair</text>
+<rect x="762" y="186" width="330" height="82" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="762" y="186" width="4" height="82" rx="2" fill="#f59e0b"/>
+<text x="776" y="207" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Deterministic Quality Gates</text>
+<text x="776" y="224" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">git apply · AST Compile · Diff Check · AST Mutator</text>
+<line x1="555" y1="150" x2="555" y2="184" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<line x1="348" y1="227" x2="388" y2="227" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<line x1="720" y1="227" x2="760" y2="227" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<rect x="28" y="304" width="510" height="86" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="28" y="304" width="4" height="86" rx="2" fill="#10b981"/>
+<text x="42" y="325" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Harbor 0.25.0 Sandbox Verification</text>
+<text x="42" y="342" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">--network=none Linux containers · NOP (0.0) vs Oracle (1.0) · CTRF logs</text>
+<rect x="576" y="304" width="516" height="86" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="576" y="304" width="4" height="86" rx="2" fill="#14b8a6"/>
+<text x="590" y="325" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Evidence, Checkpoints &amp; Export</text>
+<text x="590" y="342" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">outputs/runs · mutation_report.json · SHA-256 export ZIP</text>
+<line x1="927" y1="268" x2="927" y2="302" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+<line x1="555" y1="268" x2="310" y2="302" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+<line x1="538" y1="347" x2="574" y2="347" stroke="#14b8a6" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+</svg>

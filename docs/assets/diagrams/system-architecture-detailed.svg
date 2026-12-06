@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 520" width="100%" role="img" aria-label="Detailed Module-Level Architecture">
+<title>Detailed Module-Level Architecture</title>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+  </marker>
+</defs>
+<rect width="1160" height="520" rx="12" fill="#0b1120" stroke="#334155"/>
+<text x="28" y="34" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">RepoSmith Module-Level Architecture &amp; Source Paths</text>
+<text x="28" y="54" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Concrete Python, FastAPI, React, Docker, and Harbor modules wired end-to-end</text>
+<rect x="28" y="76" width="355" height="128" rx="8" fill="#111827" stroke="#334155"/>
+<rect x="28" y="76" width="4" height="128" rx="2" fill="#38bdf8"/>
+<text x="42" y="100" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">frontend/ &amp; backend/</text>
+<text x="42" y="124" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• frontend/src/pages/* (9 lazy-loaded views)</text>
+<text x="42" y="144" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• backend/app.py (FastAPI REST + SSE stream)</text>
+<text x="42" y="164" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• backend/service.py (RepoSmithService, safe mode)</text>
+<text x="42" y="184" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• backend/schemas.py (Typed API contracts)</text>
+<rect x="403" y="76" width="355" height="128" rx="8" fill="#111827" stroke="#334155"/>
+<rect x="403" y="76" width="4" height="128" rx="2" fill="#3b82f6"/>
+<text x="417" y="100" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">reposmith/intelligence/</text>
+<text x="417" y="124" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• analyzer.py &amp; ast_mapper.py (symbols, signatures)</text>
+<text x="417" y="144" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• dependency_graph.py &amp; test_mapper.py</text>
+<text x="417" y="164" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• novelty.py &amp; opportunity_engine.py</text>
+<text x="417" y="184" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• cache.py &amp; retriever.py (commit-SHA cache)</text>
+<rect x="778" y="76" width="354" height="128" rx="8" fill="#111827" stroke="#334155"/>
+<rect x="778" y="76" width="4" height="128" rx="2" fill="#14b8a6"/>
+<text x="792" y="100" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">reposmith/providers/</text>
+<text x="792" y="124" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• base.py (ProviderClient, TokenBudget, retries)</text>
+<text x="792" y="144" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• gemini.py &amp; openai_compat.py adapters</text>
+<text x="792" y="164" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• cache.py (prompt+schema deterministic cache)</text>
+<text x="792" y="184" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• models.py (usage, prompt/completion telemetry)</text>
+<rect x="28" y="228" width="355" height="134" rx="8" fill="#111827" stroke="#334155"/>
+<rect x="28" y="228" width="4" height="134" rx="2" fill="#38bdf8"/>
+<text x="42" y="252" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">reposmith/agents/</text>
+<text x="42" y="276" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• architect.py · critic.py · specification.py</text>
+<text x="42" y="296" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• solution_engineer.py (AST symbol-span edits)</text>
+<text x="42" y="316" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• test_engineer.py (isolated from solution patch)</text>
+<text x="42" y="336" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• test_repair_agent.py (mutation gap feedback)</text>
+<rect x="403" y="228" width="355" height="134" rx="8" fill="#111827" stroke="#334155"/>
+<rect x="403" y="228" width="4" height="134" rx="2" fill="#3b82f6"/>
+<text x="417" y="252" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">reposmith/pipeline/</text>
+<text x="417" y="276" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• orchestrator.py (TaskFactoryPipeline waves)</text>
+<text x="417" y="296" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• test_improvement.py (&lt;=3 bounded repair iters)</text>
+<text x="417" y="316" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• diversity.py (Jaccard + patch disjointness)</text>
+<text x="417" y="336" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• benchmark.py (replay, report, ZIP export)</text>
+<rect x="778" y="228" width="354" height="134" rx="8" fill="#111827" stroke="#334155"/>
+<rect x="778" y="228" width="4" height="134" rx="2" fill="#10b981"/>
+<text x="792" y="252" fill="#f8fafc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">reposmith/validation &amp; sandbox/</text>
+<text x="792" y="276" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• mutation.py (5 AST mutant classes + workers)</text>
+<text x="792" y="296" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• harbor_runner.py (Harbor 0.25.0 NOP/Oracle)</text>
+<text x="792" y="316" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• reward.py &amp; docker_guard.py (no-network audit)</text>
+<text x="792" y="336" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5">• git_workspace.py (scoped safe.directory)</text>
+<rect x="28" y="392" width="540" height="100" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="28" y="392" width="4" height="100" rx="2" fill="#14b8a6"/>
+<text x="42" y="413" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Persistence &amp; Evidence Store (outputs/ &amp; workspaces/)</text>
+<text x="42" y="430" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">runs/*/manifest.json · evidence/*/mutation &amp; harbor logs · export/benchmark_manifest.json</text>
+<rect x="592" y="392" width="540" height="100" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="592" y="392" width="4" height="100" rx="2" fill="#f59e0b"/>
+<text x="606" y="413" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Deployment &amp; Packaging (scripts/, Dockerfile, compose)</text>
+<text x="606" y="430" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">scripts/docker_context.py (PAX tar OneDrive bypass) · docker-compose.yml (non-root, safe mode)</text>
+</svg>

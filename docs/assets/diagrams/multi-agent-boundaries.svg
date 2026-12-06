@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 410" width="100%" role="img" aria-label="Multi-Agent Information Boundaries">
+<title>Multi-Agent Information Boundaries</title>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+  </marker>
+</defs>
+<rect width="1120" height="410" rx="12" fill="#0b1120" stroke="#334155"/>
+<text x="28" y="34" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">Multi-Agent Information Boundaries &amp; Leakage Prevention</text>
+<text x="28" y="54" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Initial test authoring never sees solution patches; repair receives only behavioral gap diagnostics</text>
+<rect x="28" y="80" width="240" height="72" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="28" y="80" width="4" height="72" rx="2" fill="#3b82f6"/>
+<text x="42" y="101" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">TaskArchitect &amp; SpecAgent</text>
+<text x="42" y="118" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Frozen instruction.md + spec_hash</text>
+<rect x="320" y="74" width="340" height="76" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="320" y="74" width="4" height="76" rx="2" fill="#38bdf8"/>
+<text x="334" y="95" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">SolutionEngineer (Branch A)</text>
+<text x="334" y="112" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Sees frozen spec + AST; writes solution.patch</text>
+<rect x="320" y="174" width="340" height="76" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="320" y="174" width="4" height="76" rx="2" fill="#14b8a6"/>
+<text x="334" y="195" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">IndependentTestEngineer (Branch B)</text>
+<text x="334" y="212" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Sees ONLY frozen spec; NEVER solution.patch</text>
+<line x1="268" y1="112" x2="318" y2="112" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<line x1="268" y1="130" x2="318" y2="210" stroke="#14b8a6" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+<line x1="320" y1="162" x2="660" y2="162" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="490" y="158" text-anchor="middle" fill="#ef4444" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">ISOLATION BARRIER (NO DIFF LEAK)</text>
+<rect x="712" y="74" width="380" height="100" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="712" y="74" width="4" height="100" rx="2" fill="#10b981"/>
+<text x="726" y="95" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">VerificationCoordinator + MutationRunner</text>
+<text x="726" y="112" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Applies patch, verifies NOP fail / Oracle pass &amp; AST mutants</text>
+<rect x="712" y="200" width="380" height="86" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="712" y="200" width="4" height="86" rx="2" fill="#f59e0b"/>
+<text x="726" y="221" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">AdversarialTestRepairAgent (&lt;=3 iters)</text>
+<text x="726" y="238" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Gets surviving mutant descriptions + public contract summary</text>
+<line x1="660" y1="112" x2="710" y2="112" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<line x1="660" y1="212" x2="710" y2="132" stroke="#14b8a6" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+<line x1="902" y1="174" x2="902" y2="198" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+<rect x="28" y="306" width="510" height="78" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="28" y="306" width="4" height="78" rx="2" fill="#3b82f6"/>
+<text x="42" y="327" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Agent-Visible At Eval Time</text>
+<text x="42" y="344" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">instruction.md + clean baseline repo ONLY (no tests/, no solution/)</text>
+<rect x="572" y="306" width="520" height="78" rx="8" fill="#111827" stroke="#334155" stroke-width="1.3"/>
+<rect x="572" y="306" width="4" height="78" rx="2" fill="#10b981"/>
+<text x="586" y="327" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Private Evaluator Container</text>
+<text x="586" y="344" fill="#94a3b8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Harbor verifier mounts solution.patch (Oracle) + tests/test.sh</text>
+</svg>
