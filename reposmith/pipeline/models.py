@@ -35,6 +35,7 @@ class StageRecord(BaseModel):
     duration_sec: float = Field(ge=0.0)
     tokens_used: int = Field(default=0, ge=0)
     cache_hits: int = Field(default=0, ge=0)
+    model_used: str = ""
     artifact_hashes: dict[str, str] = Field(default_factory=dict)
     details: str = ""
 
@@ -62,6 +63,7 @@ class TaskRunCheckpoint(BaseModel):
     harbor_docker_verified: bool = False
 
     stage_records: list[StageRecord] = Field(default_factory=list)
+    models_used: list[str] = Field(default_factory=list)
     error_history: list[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
@@ -91,6 +93,8 @@ class FactoryRunManifest(BaseModel):
     task_ids: list[str] = Field(default_factory=list)
     accepted_task_ids: list[str] = Field(default_factory=list)
     rejected_task_ids: list[str] = Field(default_factory=list)
+    llm_model: str = ""
+    models_used: list[str] = Field(default_factory=list)
     budget: TokenBudget = Field(default_factory=TokenBudget)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

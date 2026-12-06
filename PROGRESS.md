@@ -10,8 +10,8 @@ Last updated: 2026-12-06
 | Phase 2 — Controlled multi-agent factory & vertical slice | **COMPLETE** | LLM provider abstraction (`gemini/gemini-2.5-flash`), 8 logical agents with strict solution/test isolation, typed state machine, checkpoints/cancellation, diversity gate, and autonomous Click task generation pipeline. |
 | Phase 3 & 3.1 — Isolated execution, Harbor E2E, AST mutation & autonomous test repair USP | **COMPLETE** | Windows subprocess/telemetry fixes verified; `click-exception-structured-payload` cleaned (`format_message` duplicate removed); `reposmith improve` lifted mutation score from **69.57% → 100.00%** (`16/23 → 23/23` killed, `0` survived); Harbor `0.25.0` verified (`nop=[0.0]`, `oracle=[1.0]`, `556` CTRF regression pass). |
 | Phase 4 — Scale to five diverse tasks, cross-task replay & export | **COMPLETE** | **5/5 accepted disjoint tasks** (`click.exceptions`, `click.core`, `click.types`, `click.shell_completion`); `mean mutation=93.91% → 100.00%`; AST symbol-aware editing (`replace_symbol`/`insert_method`/`insert_after_symbol`/`append_module`) + atomic rollback eliminated snippet failures; live Harbor `0.25.0` replay on `outputs/export/tasks/` passed **5/5** (`nop=[0.0]`, `oracle=[1.0]`, `639.95s`); `benchmark_manifest.json`, `BENCHMARK_QUALITY_REPORT.md`, `REPLAY.md`, and `outputs/reposmith-track1-benchmark.zip` verified. |
-| Phase 5 — Optional dashboard UI | NOT STARTED | — |
-| Phase 6 — Submission audit & demo | NOT STARTED | — |
+| Phase 5 — Production application, Docker deployment & finalization | **COMPLETE** | Multi-stage `Dockerfile` + non-root `docker-compose.yml` (`reposmith_app` live at `http://localhost:8050`); FastAPI backend + SSE log streaming + React/TypeScript UI exposing USP Proof Lab (`69.57% → 100.00%`), Task Explorer (`5/5`), Live Factory & Offline Demo Mode, Repo Intel, Quality Report & ZIP download; explicit `REPOSMITH_LLM_FALLBACK_MODEL`, `OpenAICompatibleProvider`, and per-task model provenance added. |
+| Phase 6 — Submission audit & demo | NOT STARTED | Final submission checklist ready for manual user review. |
 
 ## Phase 4 — Multi-Task Generation, Cross-Task Replay & Verified Benchmark Export
 1. **Verified Accepted Task Suite (`5/5`, Pinned `pallets/click` @ `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`)**:
@@ -81,4 +81,13 @@ Last updated: 2026-12-06
 - `.venv\Scripts\harbor.exe lint` on all 5 `outputs/export/tasks/*`: `[]` (0 findings)
 - `outputs/export/export_verification.json`: `5/5` passed, `security_findings=[]`, `is_disjoint=True`, `nop=[0.0]`, `oracle=[1.0]` (`639.95s`)
 - `outputs/reposmith-track1-benchmark.zip`: verified present
+- `git -C workspaces\click status --short` & `worktree list`: pristine `cf19179 (detached HEAD)`
+
+## Final Post-Edit Quality Gates Verified (Phase 5)
+- `.venv\Scripts\ruff.exe check reposmith backend tests`: `All checks passed!`
+- `.venv\Scripts\mypy.exe reposmith backend tests`: `Success: no issues found in 69 source files`
+- `npm.cmd --prefix frontend run build`: `tsc -b && vite build` clean (`35` modules, `dist/index.html`, `258.53 kB` JS, `6.84 kB` CSS in `1.99s`)
+- `outputs/reposmith-track1-benchmark.zip` archive hygiene audit: `75` entries, `62,954` bytes, `0` secrets/caches
+- `.venv\Scripts\reposmith.exe replay --tasks-dir outputs\export\tasks --no-harbor`: `5/5` passed, `disjoint_patches=True` (`2.78s`)
+- Docker Desktop container (`reposmith_app`, `reposmith-app:0.1.0` at `http://localhost:8050`): verified `Up (healthy)`, React UI `200`, `/api/overview` `5/5` tasks + USP `0.6957 -> 1.0` (`16/23 -> 23/23`), offline Demo run `completed` (`5/5`), ZIP download `200` (`62,954` bytes). (Note: Docker Desktop closed on the host during a system restart at `20:18 IST`, so post-restart `.venv\Scripts\pytest.exe -v -m "not docker"` reported `54 passed, 1 failed (test_cli_check_env_runs: Docker daemon offline), 1 deselected`.)
 - `git -C workspaces\click status --short` & `worktree list`: pristine `cf19179 (detached HEAD)`

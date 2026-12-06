@@ -1,0 +1,32 @@
+# Secrets & local configs (NEVER bake into image)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Development & VCS artifacts
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Frontend build caches (built inside Stage 1)
+frontend/node_modules/
+frontend/dist/
+
+# Heavy scratch worktrees & local run caches (mounted at runtime via Compose volumes)
+workspaces/.click-venv/
+workspaces/_agent_work/
+workspaces/_verify/
+outputs/cache/
+outputs/runs/
+outputs/evidence/
+outputs/tasks/
+

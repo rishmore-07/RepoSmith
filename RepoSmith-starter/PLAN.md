@@ -1,6 +1,6 @@
 # Implementation plan
 
-Updated: 2026-12-06 (Phase 4 COMPLETE: 5 distinct disjoint Harbor-validated Click tasks, 100% mean mutation score, cross-task replay & verified export bundle; Phase 5 next)
+Updated: 2026-12-06 (Phase 5 COMPLETE: FastAPI + SSE control plane, React/TS USP Proof Lab & Task Explorer, Offline Demo + Live Modes, and Docker Compose deployment verified)
 
 | Phase | Deliverable | Exit gate | Status |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Updated: 2026-12-06 (Phase 4 COMPLETE: 5 distinct disjoint Harbor-validated Clic
 | 2 | One generated task | Frozen spec, isolated solution/test generation, bounded retries, actual official package | **DONE** (Multi-agent pipeline + Gemini verified; `task-03-cand-03` generated cleanly) |
 | 3 | Verification and USP (incl. Phase 3.1 Adversarial Test Improvement) | Real baseline/oracle/Harbor, mutation testing & autonomous bounded repair loop for one task | **DONE** (`click-exception-structured-payload`: redundant shadowed `format_message` removed; `reposmith improve` lifted mutation score **69.57% → 100.00%** (`16→23/23` killed, `0` survived); final Harbor `0.25.0` `nop=[0.0]`, `oracle=[1.0]`, `556` CTRF regression passes; `49` unit tests pass) |
 | 4 | Scale to five | Five distinct accepted packages, repeated runs, evidence, replay | **DONE** (`5/5` distinct accepted tasks across `click.exceptions`, `click.core`, `click.types`, `click.shell_completion`; `patch_disjointness=True`; `mean mutation=93.91% -> 100.00%`; live Harbor Docker replay `5/5` on `outputs/export/tasks/` (`nop=[0.0]`, `oracle=[1.0]`, `639.95s`); export zip + `REPLAY.md` + `BENCHMARK_QUALITY_REPORT.md` verified) |
-| 5 | Optional dashboard | Real SSE/status, task explorer, Proof Lab, browser tests | NOT STARTED |
+| 5 | Production application & Docker deployment | FastAPI + SSE backend, React/TS dashboard, Demo + Live modes, multi-stage Docker Compose, security audit | **DONE** (`reposmith_app` running at `http://localhost:8050`, `5/5` tasks + `69.57% -> 100%` USP live, provider fallback & `openai` compat verified, all unit/API/lint/type checks passing) |
 | 6 | Submission audit | Fresh clone, traceability, artifact review, demo and manual submission checklist | NOT STARTED |
 
 ## Phase 0 Evidence

@@ -109,6 +109,9 @@ class TaskFactoryPipeline:
         details: str = "",
     ) -> None:
         finished = datetime.now(UTC)
+        used_model = self.client.model
+        if used_model and used_model not in cp.models_used:
+            cp.models_used.append(used_model)
         cp.stage_records.append(
             StageRecord(
                 stage=stage,
@@ -120,6 +123,7 @@ class TaskFactoryPipeline:
                 duration_sec=round((finished - started_at).total_seconds(), 3),
                 tokens_used=tokens,
                 cache_hits=self.client.budget.cache_hits,
+                model_used=used_model,
                 artifact_hashes=hashes or {},
                 details=details,
             )
@@ -449,6 +453,7 @@ class TaskFactoryPipeline:
                     cp.stage = TaskLifecycleState.DISCOVERED
                 self.checkpoints.save_task(cp)
 
+        manifest.models_used = list(self.client.models_used)
         manifest.budget = self.client.budget
         self.checkpoints.save_manifest(manifest)
         return cp
@@ -703,6 +708,8 @@ class TaskFactoryPipeline:
             snapshot=graph.snapshot,
             max_tasks=max_tasks,
             pool_size=pool_size,
+            llm_model=self.client.model,
+            models_used=list(self.client.models_used),
             budget=self.client.budget,
         )
         self.checkpoints.save_manifest(manifest)
@@ -817,6 +824,8 @@ class TaskFactoryPipeline:
                     )
                     manifest.task_ids.append(task_id)
                     self.checkpoints.save_task(cp)
+                    manifest.models_used = list(self.client.models_used)
+                    manifest.budget = self.client.budget
                     self.checkpoints.save_manifest(manifest)
 
                     final_cp = self._execute_task_state_machine(
@@ -855,6 +864,8 @@ class TaskFactoryPipeline:
                             progress_callback(
                                 f"[{task_id}] REJECTED: {final_cp.error_history[-1:]}"
                             )
+                    manifest.models_used = list(self.client.models_used)
+                    manifest.budget = self.client.budget
                     self.checkpoints.save_manifest(manifest)
 
             manifest.status = (
@@ -869,6 +880,7 @@ class TaskFactoryPipeline:
             logger.warning("Token budget reached: %s", exc)
             manifest.status = "budget_exhausted"
 
+        manifest.models_used = list(self.client.models_used)
         manifest.budget = self.client.budget
         self.checkpoints.save_manifest(manifest)
         return manifest
@@ -918,6 +930,7 @@ class TaskFactoryPipeline:
                     manifest=manifest,
                     graph=graph,
                     repo_root=repo_root,
+                    progress_callback=progress_callback,
                 )
                 passed_all = self._run_post_package_gates(
                     final_cp=final_cp,
@@ -956,6 +969,7 @@ class TaskFactoryPipeline:
             logger.warning("Token budget reached on resume: %s", exc)
             manifest.status = "budget_exhausted"
 
+        manifest.models_used = list(self.client.models_used)
         manifest.budget = self.client.budget
         self.checkpoints.save_manifest(manifest)
         return manifest

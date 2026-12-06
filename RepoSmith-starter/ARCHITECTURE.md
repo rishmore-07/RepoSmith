@@ -24,7 +24,7 @@ flowchart TD
 `reposmith/sandbox`: safe workspace management, Docker security guard, Windows-safe hidden process runner (`CREATE_NO_WINDOW`).
 `reposmith/validation`: Harbor 0.25.x runner (`nop` / `oracle`), reward parser, deterministic AST `MutationRunner`, leakage, diversity, and provenance.
 `reposmith/packaging`: exact official schema, LF-normalized package assembly, deterministic archive, external evidence.
-`backend/`, `frontend/`: optional real-time status, task explorer, proof lab, export.
+`backend/`, `frontend/`: FastAPI control-plane API (`backend/app.py`, `service.py`, `schemas.py`) with real-time SSE streaming, cancellation/resume, offline guided Demo Mode highlighting the 69.57% → 100.00% AST mutation self-repair USP, React/TypeScript dashboard (`frontend/`), and multi-stage non-root Docker Compose deployment (`Dockerfile`, `docker-compose.yml`, optional opt-in `docker-compose.harbor.yml`).
 
 ## Data contracts
 - RepositorySnapshot: upstream URL, commit SHA, tree hash, dependency lock, baseline result.

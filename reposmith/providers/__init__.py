@@ -12,6 +12,7 @@ from reposmith.providers.models import (
     TokenBudget,
     TokenUsage,
 )
+from reposmith.providers.openai_compat import OpenAICompatibleProvider
 
 __all__ = [
     "BudgetExceededError",
@@ -20,6 +21,7 @@ __all__ = [
     "LLMProvider",
     "LLMRequest",
     "LLMResult",
+    "OpenAICompatibleProvider",
     "ProviderClient",
     "ProviderError",
     "StructuredOutputError",

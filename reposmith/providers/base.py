@@ -22,6 +22,7 @@ from reposmith.providers.models import (
     TokenBudget,
     TokenUsage,
 )
+from reposmith.providers.openai_compat import OpenAICompatibleProvider
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -68,6 +69,7 @@ class ProviderClient:
         timeout_sec: float = 90.0,
         max_prompt_chars: int = 24_000,
         progress_callback: Callable[[str], None] | None = None,
+        fallback_models: list[str] | None = None,
     ) -> None:
         self.provider = provider
         self.model = model
@@ -77,6 +79,25 @@ class ProviderClient:
         self.timeout_sec = timeout_sec
         self.max_prompt_chars = max_prompt_chars
         self.progress_callback = progress_callback
+        self.fallback_models = [m for m in (fallback_models or []) if m and m != model]
+        self.models_used: list[str] = []
+
+    def _record_model_used(self, model_name: str) -> None:
+        if model_name and model_name not in self.models_used:
+            self.models_used.append(model_name)
+
+    def _switch_to_fallback(self, reason: str) -> bool:
+        while self.fallback_models:
+            next_model = self.fallback_models.pop(0)
+            if next_model != self.model:
+                prev = self.model
+                self.model = next_model
+                if self.progress_callback is not None:
+                    self.progress_callback(
+                        f"[llm] fallback switch {prev} -> {next_model} ({reason})"
+                    )
+                return True
+        return False
 
     def generate_structured(
         self,
@@ -119,6 +140,7 @@ class ProviderClient:
             if cached is not None:
                 parsed = response_model.model_validate_json(_strip_markdown_fences(cached.raw_text))
                 self.budget.record(cached.usage, cache_hit=True)
+                self._record_model_used(cached.model)
                 return LLMResult(
                     provider=cached.provider,
                     model=cached.model,
@@ -162,9 +184,22 @@ class ProviderClient:
                 )
             except ProviderError as exc:
                 last_error = str(exc)
-                if attempt > self.max_retries:
-                    raise
                 lowered = last_error.lower()
+                is_daily_or_deprecated = (
+                    "per day" in lowered
+                    or "limit: 500" in lowered
+                    or "limit: 0" in lowered
+                    or "(404)" in lowered
+                    or "no longer available" in lowered
+                )
+                if is_daily_or_deprecated and self._switch_to_fallback("quota/deprecated"):
+                    continue
+                if attempt > self.max_retries:
+                    if ("429" in lowered or "resource_exhausted" in lowered) and (
+                        self._switch_to_fallback("429 retries exhausted")
+                    ):
+                        continue
+                    raise
                 if "429" in lowered or "resource_exhausted" in lowered or "rate limit" in lowered:
                     m = re.search(r"retry\s+in\s+([0-9]+(?:\.[0-9]+)?)s", lowered)
                     delay = float(m.group(1)) + 2.0 if m else 20.0 * attempt
@@ -190,6 +225,7 @@ class ProviderClient:
                             usage=usage,
                         ),
                     )
+                self._record_model_used(self.model)
                 return LLMResult(
                     provider=self.provider.provider_name,
                     model=self.model,
@@ -228,15 +264,25 @@ def build_provider_client(
         raise ProviderError(
             f"No API key configured for provider {settings.llm_provider!r}. Set it in .env."
         )
-    if settings.llm_provider != "gemini":
+    provider: LLMProvider
+    if settings.llm_provider == "gemini":
+        provider = GeminiProvider(api_key=api_key.get_secret_value())
+    elif settings.llm_provider == "openai":
+        provider = OpenAICompatibleProvider(api_key=api_key.get_secret_value())
+    else:
         raise ProviderError(
-            f"Provider {settings.llm_provider!r} is not implemented yet; use 'gemini'."
+            f"Provider {settings.llm_provider!r} is not implemented yet; use 'gemini' or 'openai'."
         )
-    provider = GeminiProvider(api_key=api_key.get_secret_value())
     cache = LLMCache(cache_dir or (settings.output_dir / "cache" / "llm"))
+    fallbacks = (
+        [settings.llm_fallback_model]
+        if settings.llm_fallback_model and settings.llm_fallback_model != settings.llm_model
+        else []
+    )
     return ProviderClient(
         provider=provider,
         model=settings.llm_model,
         budget=budget,
         cache=cache,
+        fallback_models=fallbacks,
     )

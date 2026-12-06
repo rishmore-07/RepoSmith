@@ -24,7 +24,12 @@ cp .env.example .env  # add your GEMINI_API_KEY (never commit .env)
 .venv/Scripts/reposmith.exe replay --harbor --repeats 1
 .venv/Scripts/reposmith.exe report
 .venv/Scripts/reposmith.exe export --verify --verify-harbor --repeats 1 --archive
+# Phase 5 Production Web Application & Docker Deployment (OneDrive-safe normalized tar build)
+powershell -ExecutionPolicy Bypass -File .\scripts\docker-build.ps1
+docker compose up -d --no-build
+# Open http://localhost:8050 (Demo Mode works offline; configure .env for Live Mode)
 ```
+See [`DEPLOY.md`](DEPLOY.md) for Windows/Linux native setup, Docker security boundary (`docker-compose.harbor.yml`), and Demo walkthrough.
 
 ## Phase 4 Verified Export Bundle
 - Export directory: `outputs/export/` (`tasks/`, `evidence/`, `benchmark_manifest.json`, `export_verification.json`)

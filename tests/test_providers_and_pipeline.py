@@ -34,6 +34,7 @@ from reposmith.providers import (
     BudgetExceededError,
     GeminiProvider,
     LLMCache,
+    OpenAICompatibleProvider,
     ProviderClient,
     ProviderError,
     StructuredOutputError,
@@ -617,3 +618,64 @@ def test_ast_symbol_edits_and_atomic_rollback(tmp_path: Path) -> None:
             allowed_prefixes=("src/",),
         )
     assert src_file.read_text(encoding="utf-8") == before_fail
+
+
+def test_provider_client_quota_fallback_and_openai_compat(tmp_path: Path) -> None:
+    seen_models: list[str] = []
+
+    class _QuotaFailPrimaryProvider:
+        provider_name = "gemini"
+
+        def complete_json(self, request: LLMRequest) -> tuple[str, TokenUsage]:
+            seen_models.append(request.model)
+            if request.model == "gemini/gemini-2.5-flash":
+                raise ProviderError(
+                    "Gemini API error (429): Quota exceeded for requests per day limit: 500"
+                )
+            return '{"value": 7, "label": "fallback-ok"}', TokenUsage(
+                prompt_tokens=11, completion_tokens=5, total_tokens=16
+            )
+
+    client = ProviderClient(
+        provider=_QuotaFailPrimaryProvider(),
+        model="gemini/gemini-2.5-flash",
+        fallback_models=["gemini/gemini-3.1-flash-lite"],
+        cache=LLMCache(tmp_path / "fallback_cache"),
+        budget=TokenBudget(max_total_tokens=1000, max_calls=5),
+    )
+    res = client.generate_structured(
+        role="architect",
+        system_prompt="sys",
+        user_prompt="usr",
+        response_model=_SampleOut,
+    )
+    assert res.parsed.value == 7
+    assert res.model == "gemini/gemini-3.1-flash-lite"
+    assert client.models_used == ["gemini/gemini-3.1-flash-lite"]
+    assert seen_models == ["gemini/gemini-2.5-flash", "gemini/gemini-3.1-flash-lite"]
+
+    def _openai_handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers.get("authorization") == "Bearer sk-test-openai"
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": '{"value": 9, "label": "oa"}'}}],
+                "usage": {"prompt_tokens": 5, "completion_tokens": 3, "total_tokens": 8},
+            },
+            request=request,
+        )
+
+    oa = OpenAICompatibleProvider(
+        api_key="sk-test-openai", transport=httpx.MockTransport(_openai_handler)
+    )
+    raw, usage = oa.complete_json(
+        LLMRequest(
+            role="test",
+            model="openai/gpt-4o-mini",
+            system_prompt="sys",
+            user_prompt="usr",
+            schema_name="_SampleOut",
+        )
+    )
+    assert '"oa"' in raw
+    assert usage.total_tokens == 8

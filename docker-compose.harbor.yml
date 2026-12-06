@@ -1,0 +1,14 @@
+# Optional opt-in override to allow launching isolated sibling Harbor containers
+# from inside the RepoSmith application container:
+#   docker compose -f docker-compose.yml -f docker-compose.harbor.yml up -d
+#
+# SECURITY WARNING: Mounting /var/run/docker.sock grants host container-engine control
+# to the reposmith_app container. Keep this disabled unless live Harbor execution from
+# inside the container is explicitly required. Temporary Harbor sandboxes themselves run
+# separately with network_mode='no-network', zero API keys, and zero Docker socket mounts.
+services:
+  reposmith:
+    user: "0:0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+

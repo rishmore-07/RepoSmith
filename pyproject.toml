@@ -10,12 +10,15 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = [
+    "fastapi>=0.115",
     "harbor==0.25.*",
+    "httpx>=0.28",
     "pydantic>=2.10",
     "pydantic-settings>=2.7",
     "python-dotenv>=1.0",
     "rich>=14.0",
     "typer>=0.15",
+    "uvicorn[standard]>=0.32",
 ]
 
 [project.optional-dependencies]
@@ -29,7 +32,7 @@ dev = [
 reposmith = "reposmith.cli:app"
 
 [tool.setuptools.packages.find]
-include = ["reposmith*"]
+include = ["reposmith*", "backend*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -42,7 +45,7 @@ markers = [
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-src = ["reposmith", "tests"]
+src = ["reposmith", "backend", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
@@ -50,7 +53,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["reposmith", "tests"]
+files = ["reposmith", "backend", "tests"]
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]

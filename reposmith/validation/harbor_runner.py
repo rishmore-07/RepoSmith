@@ -121,9 +121,12 @@ def check_docker_daemon(timeout_sec: float = 10.0) -> tuple[bool, str]:
         detail = (proc.stderr or proc.stdout).strip() or f"exit {proc.returncode}"
         return False, f"Docker daemon unreachable: {detail}"
     info = proc.stdout.strip()
-    os_type = info.split("|", 1)[0].lower() if "|" in info else info.lower()
-    if os_type and os_type != "linux":
-        return False, f"Expected Docker Linux container backend, got OSType={os_type!r} ({info})"
+    parts = info.split("|") if "|" in info else [info]
+    os_type = parts[0].strip().lower()
+    server_ver = parts[2].strip() if len(parts) >= 3 else ""
+    if os_type != "linux" or (len(parts) >= 3 and not server_ver):
+        detail = (proc.stderr or info).strip() or "daemon unreachable"
+        return False, f"Docker daemon unreachable ({detail})"
     return True, info
 
 

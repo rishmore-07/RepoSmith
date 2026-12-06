@@ -56,7 +56,8 @@ def _probe_cmd(args: list[str]) -> tuple[bool, str]:
     env = os.environ.copy()
     env.setdefault("HARBOR_TELEMETRY", "0")
     proc = run_hidden([exe, *args[1:]], env=env, timeout_sec=15.0)
-    output = (proc.stdout or proc.stderr).strip().splitlines()
+    raw = (proc.stdout or proc.stderr) if proc.returncode == 0 else (proc.stderr or proc.stdout)
+    output = raw.strip().splitlines()
     first_line = output[0] if output else f"exit {proc.returncode}"
     return proc.returncode == 0, first_line
 

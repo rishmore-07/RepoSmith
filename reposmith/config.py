@@ -40,6 +40,10 @@ class Settings(BaseSettings):
         default="gemini/gemini-2.5-flash",
         validation_alias="REPOSMITH_LLM_MODEL",
     )
+    llm_fallback_model: str | None = Field(
+        default="gemini/gemini-3.1-flash-lite",
+        validation_alias="REPOSMITH_LLM_FALLBACK_MODEL",
+    )
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
     google_api_key: SecretStr | None = Field(default=None, validation_alias="GOOGLE_API_KEY")
     openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
