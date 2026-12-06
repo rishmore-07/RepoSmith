@@ -12,10 +12,66 @@ from reposmith.sandbox.subprocess_utils import run_hidden
 from reposmith.schemas import RepositorySnapshot, ensure_within_root
 
 _SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+_UNTRACKED_BUILD_ARTIFACT = re.compile(
+    r"(^|/)(__pycache__/|[^/]+\.(?:pyd|so|pyc)$|[^/]+\.egg-info/)"
+)
+
+
+def meaningful_status(porcelain: str) -> str:
+    """Drop untracked compiler and editable-install artifacts from git status.
+
+    ``pip install -e`` on Windows writes a ``.pyd`` beside extension modules.
+    Those files are not source edits. Tracked modifications are still reported.
+    """
+    kept: list[str] = []
+    for line in porcelain.splitlines():
+        if line.startswith("??"):
+            path = line[3:].strip().strip('"').replace("\\", "/")
+            if _UNTRACKED_BUILD_ARTIFACT.search(path):
+                continue
+        if line.strip():
+            kept.append(line)
+    return "\n".join(kept)
 
 
 class GitWorkspaceError(RuntimeError):
     """Raised when Git ingestion, pinning, or cleanliness verification fails."""
+
+
+def resolve_workspace_repo(workspaces_root: Path, repository_url: str | None = None) -> Path:
+    """Locate the pinned checkout that matches a task's repository URL.
+
+    Unit fixtures and the Click baseline live at ``workspaces/click``. An unseen
+    compatible repository is used when its URL basename matches a sibling checkout.
+    """
+    root = workspaces_root.resolve()
+    cleaned_url = (repository_url or "").strip().rstrip("/")
+    if cleaned_url:
+        name = cleaned_url.removesuffix(".git").split("/")[-1]
+        if name:
+            named = root / name
+            if named.is_dir():
+                return named
+    click = root / "click"
+    url_is_click = cleaned_url.endswith("/click")
+    if click.is_dir() and (not cleaned_url or url_is_click):
+        return click
+    if root.is_dir():
+        git_repos = [
+            child
+            for child in sorted(root.iterdir())
+            if child.is_dir()
+            and not child.name.startswith(".")
+            and (child / ".git").exists()
+        ]
+        if len(git_repos) == 1:
+            return git_repos[0]
+    if click.is_dir():
+        return click
+    raise FileNotFoundError(
+        f"Pinned upstream workspace not found under {root}"
+        + (f" for {repository_url}" if repository_url else "")
+    )
 
 
 def scoped_safe_directory_args(
@@ -102,10 +158,11 @@ class GitWorkspaceManager:
         base_commit: str,
         workspace_dir: Path,
         allow_dirty: bool = False,
+        allow_unapproved: bool = False,
     ) -> RepositorySnapshot:
         """Ensure workspace_dir holds an exact, clean checkout of upstream_url@base_commit."""
         normalized_url = _normalize_repo_url(upstream_url)
-        if normalized_url not in APPROVED_UPSTREAM_REPOS:
+        if not allow_unapproved and normalized_url not in APPROVED_UPSTREAM_REPOS:
             raise GitWorkspaceError(f"Repository {upstream_url!r} is not in approved list.")
         commit = base_commit.strip().lower()
         if not _SHA40_RE.match(commit):
@@ -138,6 +195,7 @@ class GitWorkspaceManager:
                     ],
                     cwd=target_dir,
                 )
+            dirty = meaningful_status(dirty)
             if dirty:
                 raise GitWorkspaceError(
                     f"Workspace {target_dir} is dirty; refusing to mutate:\n{dirty}"

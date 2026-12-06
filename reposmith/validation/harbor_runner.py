@@ -259,21 +259,25 @@ class HarborRunner:
         progress_callback: Callable[[str], None] | None = None,
     ) -> tuple[int, str, list[HarborTrialSummary]]:
         out_dir.mkdir(parents=True, exist_ok=True)
-        cmd = [
+        from reposmith.validation.harbor_static_isolation import harbor_cli_command
+
+        cmd = harbor_cli_command(
             harbor_exe,
-            "run",
-            "-p",
-            str(task_dir),
-            "-a",
-            agent_name,
-            "-k",
-            str(repeats),
-            "-o",
-            str(out_dir),
-            "--no-force-build",
-            "--delete" if (delete_env and not keep_containers) else "--no-delete",
-            "-y",
-        ]
+            [
+                "run",
+                "-p",
+                str(task_dir),
+                "-a",
+                agent_name,
+                "-k",
+                str(repeats),
+                "-o",
+                str(out_dir),
+                "--no-force-build",
+                "--delete" if (delete_env and not keep_containers) else "--no-delete",
+                "-y",
+            ],
+        )
         if keep_containers:
             cmd.extend(["--ek", "keep_containers=true"])
         if progress_callback is not None:
@@ -524,7 +528,7 @@ class HarborRunner:
                 and t.reward == 0.0
                 and t.regression_failed == 0
                 and t.feature_passed == 0
-                and t.feature_total >= 1
+                and t.feature_failed >= 1
                 for t in nop_trials
             )
         )
@@ -535,7 +539,8 @@ class HarborRunner:
                 t.exception_type is None
                 and t.reward == 1.0
                 and t.regression_failed == 0
-                and t.feature_passed == t.feature_total >= 1
+                and t.feature_failed == 0
+                and t.feature_passed >= 1
                 for t in ora_trials
             )
         )

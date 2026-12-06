@@ -157,6 +157,18 @@ def test_synthetic_repo_ast_graph_tests_novelty_and_cache(tmp_path: Path) -> Non
     assert novel.status == NoveltyStatus.NOVEL
     assert novel.is_novel
 
+    extended = check_feature_novelty(
+        title="Add telemetry hook beside Engine.evaluate",
+        summary="Register an observer without replacing Engine.evaluate.",
+        proposed_identifiers=["evaluate", "telemetry_observer"],
+        anchor_symbols=["evaluate"],
+        modules=modules,
+        public_api=public_api,
+        documentation=docs,
+        test_mapping=test_map,
+    )
+    assert extended.status == NoveltyStatus.NOVEL
+
     opps = discover_feature_opportunities(
         package_name=pkg_name,
         modules=modules,

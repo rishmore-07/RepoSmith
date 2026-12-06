@@ -29,6 +29,7 @@ from reposmith.pipeline.diversity import (
 from reposmith.pipeline.models import FactoryRunManifest, TaskRunCheckpoint
 from reposmith.pipeline.test_improvement import TestImprovementReport
 from reposmith.sandbox.docker_guard import validate_task_package_security
+from reposmith.sandbox.git_workspace import resolve_workspace_repo
 from reposmith.sandbox.subprocess_utils import run_hidden
 from reposmith.schemas import TaskLifecycleState
 from reposmith.validation.harbor_runner import HarborRunner, HarborValidationReport
@@ -185,6 +186,12 @@ def _find_latest_json(paths: list[Path], model: type[_TModel]) -> _TModel | None
     return None
 
 
+def _fmt_score(value: float | None) -> str:
+    if value is None:
+        return "n/a"
+    return f"{value:.2%}"
+
+
 def replay_benchmark(
     tasks_dir: Path,
     *,
@@ -200,9 +207,6 @@ def replay_benchmark(
     """Independently replay and verify all Harbor task packages in tasks_dir."""
     t0 = time.monotonic()
     resolved_tasks = tasks_dir.resolve()
-    repo_dir = workspaces_root.resolve() / "click"
-    if not repo_dir.is_dir():
-        raise FileNotFoundError(f"Pinned upstream workspace not found: {repo_dir}")
 
     task_dirs = sorted(
         p for p in resolved_tasks.iterdir() if p.is_dir() and (p / "task.toml").is_file()
@@ -233,6 +237,8 @@ def replay_benchmark(
         cfg = TaskConfig.model_validate_toml((td / "task.toml").read_text(encoding="utf-8"))
         base_commit = str(cfg.metadata.get("base_commit", ""))
         commit_ok = base_commit == expected_base_commit
+        repo_url = str(cfg.metadata.get("repository", ""))
+        repo_dir = resolve_workspace_repo(workspaces_root, repo_url or None)
 
         patch_path = td / "solution" / "solution.patch"
         apply_ok, apply_detail = (
@@ -666,16 +672,17 @@ def build_benchmark_quality_report(
     md_lines = [
         "# RepoSmith Track 1 Benchmark Quality Report",
         "",
-        f"- **Repository:** `{report.upstream_url}` @ `{report.base_commit}` (`click 8.5.1`)",
+        f"- **Repository:** `{report.upstream_url}` @ `{report.base_commit}`",
         f"- **Harbor Version:** `{report.harbor_version}`",
         f"- **Accepted Tasks:** `{report.accepted_tasks}/{report.total_tasks}`",
         f"- **Distinct Components:** {', '.join(report.distinct_components)}",
         f"- **Patch Disjointness:** `{report.patch_disjointness.is_disjoint}` "
         f"(overlapping hunks: `{len(report.patch_disjointness.overlapping_hunks)}`)",
         f"- **Max Pairwise Spec Jaccard:** `{report.pairwise_max_jaccard:.3f}`",
-        f"- **Mean Mutation Score:** `{report.mean_mutation_score_before or 0:.2%}` -> "
-        f"`{report.mean_mutation_score_after or 0:.2%}` "
-        f"(min after: `{report.min_mutation_score_after or 0:.2%}`)",
+        f"- **Mean Mutation Score:** "
+        f"`{_fmt_score(report.mean_mutation_score_before)}` -> "
+        f"`{_fmt_score(report.mean_mutation_score_after)}` "
+        f"(min after: `{_fmt_score(report.min_mutation_score_after)}`)",
         f"- **All Harbor NOP = 0.0 / Oracle = 1.0:** "
         f"`{report.all_nop_zero}` / `{report.all_oracle_one}`",
         "",
@@ -753,7 +760,7 @@ def export_benchmark(
     harbor_repeats: int = 1,
     create_archive: bool = True,
     expected_base_commit: str = DEFAULT_BASE_COMMIT,
-    declared_model: str = "gemini/gemini-2.5-flash",
+    declared_model: str = "gemini/gemini-3.5-flash-lite",
     progress_callback: Callable[[str], None] | None = None,
 ) -> BenchmarkExportManifest:
     """Assemble and verify a clean submission-ready benchmark bundle."""

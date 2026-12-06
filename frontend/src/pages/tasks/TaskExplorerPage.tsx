@@ -15,7 +15,7 @@ import {
 } from "../../components/ui/Primitives";
 import { fetchTaskDetail, getTaskDownloadUrl } from "../../services/api";
 import type { TaskDetailView, TaskSummaryView } from "../../types";
-import { formatFriendlyError, humanizeTaskTitle } from "../../utils/format";
+import { formatFriendlyError, formatOptionalPercent, formatReward, humanizeTaskTitle } from "../../utils/format";
 
 type TaskTab =
   | "overview"
@@ -57,8 +57,12 @@ export function TaskExplorerPage({
       if (difficultyFilter !== "all" && t.difficulty !== difficultyFilter) return false;
       if (statusFilter === "accepted" && !t.accepted) return false;
       if (statusFilter === "rejected" && t.accepted) return false;
-      if (minMutation === "100" && t.mutation_after < 0.999) return false;
-      if (minMutation === "90" && t.mutation_after < 0.9) return false;
+      if (minMutation === "100" && (t.mutation_after === null || t.mutation_after < 0.999)) {
+        return false;
+      }
+      if (minMutation === "90" && (t.mutation_after === null || t.mutation_after < 0.9)) {
+        return false;
+      }
       if (!q) return true;
       return (
         t.slug.toLowerCase().includes(q) ||
@@ -206,9 +210,12 @@ export function TaskExplorerPage({
                   </div>
                   <div className="btn-row" style={{ marginTop: 6 }}>
                     <Badge tone="neutral">
-                      NOP {t.harbor_nop_rewards[0] ?? 0} / Ora {t.harbor_oracle_rewards[0] ?? 1}
+                      NOP {formatReward(t.harbor_nop_rewards[0])} / Ora{" "}
+                      {formatReward(t.harbor_oracle_rewards[0])}
                     </Badge>
-                    <Badge tone="ok">{(t.mutation_after * 100).toFixed(0)}% mut</Badge>
+                    <Badge tone={t.mutation_after === null ? "neutral" : "ok"}>
+                      {formatOptionalPercent(t.mutation_after, 0)} mut
+                    </Badge>
                   </div>
                 </button>
               ))}
@@ -240,7 +247,7 @@ export function TaskExplorerPage({
                 description={
                   <span className="mono" style={{ fontSize: 12 }}>
                     {detail.slug} · {detail.component} · {detail.difficulty} · model:{" "}
-                    {detail.models_used.join(", ") || "gemini/gemini-2.5-flash"}
+                    {detail.models_used.join(", ") || "Not recorded"}
                   </span>
                 }
                 actions={
@@ -289,13 +296,13 @@ export function TaskExplorerPage({
                       />
                       <StatCard
                         label="Mutation Score"
-                        value={`${(detail.mutation_after * 100).toFixed(1)}%`}
-                        valueColor="var(--ok)"
-                        hint={`${(detail.mutation_before * 100).toFixed(1)}% before · ${detail.mutants_killed} killed`}
+                        value={formatOptionalPercent(detail.mutation_after, 1)}
+                        valueColor={detail.mutation_after === null ? undefined : "var(--ok)"}
+                        hint={`${formatOptionalPercent(detail.mutation_before, 1)} before · ${detail.mutants_killed} killed`}
                       />
                       <StatCard
                         label="Model Provenance"
-                        value={detail.models_used[0] ?? "gemini/gemini-2.5-flash"}
+                        value={detail.models_used[0] ?? "Not recorded"}
                         hint={<span className="mono">Commit {detail.base_commit.slice(0, 12)}</span>}
                       />
                     </div>
@@ -383,12 +390,12 @@ export function TaskExplorerPage({
                     <div className="grid-3">
                       <StatCard
                         label="Before Repair"
-                        value={`${(detail.mutation_before * 100).toFixed(2)}%`}
+                        value={formatOptionalPercent(detail.mutation_before, 2)}
                       />
                       <StatCard
                         label="After Repair"
-                        value={`${(detail.mutation_after * 100).toFixed(2)}%`}
-                        valueColor="var(--ok)"
+                        value={formatOptionalPercent(detail.mutation_after, 2)}
+                        valueColor={detail.mutation_after === null ? undefined : "var(--ok)"}
                       />
                       <StatCard
                         label="Mutants Killed / Survived"

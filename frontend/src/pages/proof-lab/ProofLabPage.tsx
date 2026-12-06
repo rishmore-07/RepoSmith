@@ -22,6 +22,7 @@ import {
   Tabs,
 } from "../../components/ui/Primitives";
 import type { MutantSummaryView, OverviewResponse, PageId } from "../../types";
+import { formatReward } from "../../utils/format";
 
 const PAGE_SIZE = 8;
 
@@ -163,9 +164,21 @@ export function ProofLabPage({
         />
         <StatCard
           label="Final Harbor 0.25.0 Gate"
-          value={`NOP ${showcase.harbor_nop_rewards[0] ?? 0} / Ora ${showcase.harbor_oracle_rewards[0] ?? 1}`}
-          badge={<Badge tone="ok">Verified</Badge>}
-          hint="556/556 regression tests pass"
+          value={`NOP ${formatReward(showcase.harbor_nop_rewards[0])} / Ora ${formatReward(showcase.harbor_oracle_rewards[0])}`}
+          badge={
+            <Badge
+              tone={
+                showcase.harbor_nop_rewards[0] === 0 && showcase.harbor_oracle_rewards[0] === 1
+                  ? "ok"
+                  : "warn"
+              }
+            >
+              {showcase.harbor_nop_rewards[0] === 0 && showcase.harbor_oracle_rewards[0] === 1
+                ? "Verified"
+                : "Unverified"}
+            </Badge>
+          }
+          hint="Harbor rewards are taken from the recorded improvement report"
         />
       </div>
 

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { startDemoRun } from "../../services/api";
 import type { OverviewResponse, PageId } from "../../types";
+import { formatOptionalPercent, formatReward } from "../../utils/format";
 import { CodeDiffViewer } from "../code/CodeDiffViewer";
 import { Modal } from "../feedback/Overlay";
 import { AlertBanner, Badge, Button } from "../ui/Primitives";
@@ -394,12 +395,13 @@ export function GuidedDemoModal({
                       <td className="mono">{t.slug}</td>
                       <td className="mono">{t.component}</td>
                       <td className="mono">
-                        NOP {t.harbor_nop_rewards[0] ?? 0} / Oracle {t.harbor_oracle_rewards[0] ?? 1}
+                        NOP {formatReward(t.harbor_nop_rewards[0])} / Oracle{" "}
+                        {formatReward(t.harbor_oracle_rewards[0])}
                       </td>
                       <td className="mono">
-                        {(t.mutation_before * 100).toFixed(1)}% →{" "}
+                        {formatOptionalPercent(t.mutation_before, 1)} →{" "}
                         <strong style={{ color: "var(--ok-ink)" }}>
-                          {(t.mutation_after * 100).toFixed(1)}%
+                          {formatOptionalPercent(t.mutation_after, 1)}
                         </strong>
                       </td>
                     </tr>

@@ -64,11 +64,28 @@ class NoveltyCritic:
             title=proposal.title,
             summary=proposal.feature_summary,
             proposed_identifiers=proposal.proposed_identifiers,
+            anchor_symbols=proposal.target_symbols,
             modules=graph.modules,
             public_api=graph.public_api,
             documentation=graph.documentation,
             test_mapping=graph.test_mapping,
         )
+        if det_novelty.status == NoveltyStatus.NOVEL and det_novelty.is_novel:
+            return (
+                CriticDecision(
+                    candidate_id=proposal.candidate_id,
+                    accepted=True,
+                    is_new_feature=True,
+                    is_bug_fix=False,
+                    novelty_status=det_novelty.status,
+                    notes=(
+                        "Deterministic novelty check found no existing symbol, doc, or test "
+                        "overlap, so no second model call was made."
+                    ),
+                ),
+                None,
+            )
+
         if det_novelty.status == NoveltyStatus.ALREADY_EXISTS:
             return (
                 CriticDecision(

@@ -354,15 +354,28 @@ def apply_patch_in_worktree(worktree_dir: Path, patch_text: str) -> None:
         raise WorktreeOpError(f"git apply failed: {(proc.stderr or proc.stdout).strip()}")
 
 
-def resolve_click_test_python(workspaces_root: Path) -> Path:
-    """Locate the isolated pytest interpreter for Click worktree verification."""
-    for candidate in (
-        workspaces_root / ".click-venv" / "Scripts" / "python.exe",
-        workspaces_root / ".click-venv" / "bin" / "python",
-    ):
+def resolve_repo_test_python(workspaces_root: Path, repo_dir: Path) -> Path:
+    """Locate a pytest interpreter for one pinned repository checkout."""
+    name = repo_dir.name
+    candidates = [
+        workspaces_root / f".{name}-venv" / "Scripts" / "python.exe",
+        workspaces_root / f".{name}-venv" / "bin" / "python",
+    ]
+    if name == "click":
+        candidates = [
+            workspaces_root / ".click-venv" / "Scripts" / "python.exe",
+            workspaces_root / ".click-venv" / "bin" / "python",
+            *candidates,
+        ]
+    for candidate in candidates:
         if candidate.is_file():
             return candidate
     return Path(sys.executable)
+
+
+def resolve_click_test_python(workspaces_root: Path) -> Path:
+    """Locate the isolated pytest interpreter for Click worktree verification."""
+    return resolve_repo_test_python(workspaces_root, workspaces_root / "click")
 
 
 def run_pytest_in_worktree(
@@ -418,5 +431,5 @@ def parse_collected_node_ids(collect_output: str) -> list[str]:
     for raw_line in collect_output.splitlines():
         line = raw_line.strip()
         if "::" in line and not line.startswith(("=", "-", "<", "ERROR", "WARNING")):
-            ids.append(line)
+            ids.append(line.replace("\\", "/"))
     return ids

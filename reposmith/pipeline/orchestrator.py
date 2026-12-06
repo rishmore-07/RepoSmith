@@ -15,6 +15,7 @@ from harbor.models.task.config import TaskConfig
 
 from reposmith.agents import (
     ArchitectProposal,
+    FailureCategory,
     IndependentTestEngineer,
     NoveltyCritic,
     PackagingAgent,
@@ -25,7 +26,7 @@ from reposmith.agents import (
     TestAuthorContext,
     VerificationCoordinator,
 )
-from reposmith.agents.worktree_ops import WorktreeOpError, resolve_click_test_python
+from reposmith.agents.worktree_ops import WorktreeOpError, resolve_repo_test_python, sha256_text
 from reposmith.config import Settings
 from reposmith.intelligence.models import RepoKnowledgeGraph
 from reposmith.pipeline.checkpoint import CheckpointStore
@@ -77,13 +78,16 @@ class TaskFactoryPipeline:
         self.workspaces_root = (workspaces_root or Path("workspaces")).resolve()
         self.git_mgr = GitWorkspaceManager(self.workspaces_root)
         self.checkpoints = CheckpointStore(settings.output_dir / "runs")
-        self.python_exe = resolve_click_test_python(self.workspaces_root)
+        self.python_exe = resolve_repo_test_python(
+            self.workspaces_root, Path(settings.workspace_dir)
+        )
         self.analyst = RepositoryAnalyst(
             upstream_url=settings.upstream_url,
             base_commit=settings.base_commit,
             workspaces_root=self.workspaces_root,
             workspace_dir=settings.workspace_dir,
             cache_root=settings.output_dir / "cache" / "intelligence",
+            allow_unapproved=settings.allow_custom_repos,
         )
         self.architect = TaskArchitect(client)
         self.critic = NoveltyCritic(client)
@@ -226,8 +230,8 @@ class TaskFactoryPipeline:
                     repo_root=repo_root,
                     graph=graph,
                     query=f"{proposal.retrieval_query} {' '.join(proposal.target_symbols)}",
-                    token_budget_chars=11_500,
-                    max_snippets=6,
+                    token_budget_chars=6_000,
+                    max_snippets=3,
                 )
 
                 if cp.solution is None:
@@ -387,6 +391,14 @@ class TaskFactoryPipeline:
                     solution=cp.solution,
                     tests=cp.tests,
                 )
+                if diag.revised_test_code and diag.revised_fail_to_pass_ids:
+                    cp.tests = cp.tests.model_copy(
+                        update={
+                            "test_code": diag.revised_test_code,
+                            "test_code_hash": sha256_text(diag.revised_test_code),
+                            "fail_to_pass_ids": diag.revised_fail_to_pass_ids,
+                        }
+                    )
                 cp.diagnostic = diag
                 self._record_stage(
                     cp,
@@ -427,6 +439,12 @@ class TaskFactoryPipeline:
                 cp.error_history.append(
                     f"attempt {cp.attempt} [{diag.failure_category.value}]: {diag.summary}"
                 )
+                if (
+                    diag.retry_target == "solution"
+                    and len(cp.error_history) >= 2
+                    and cp.error_history[-1] == cp.error_history[-2]
+                ):
+                    diag = diag.model_copy(update={"retry_target": "tests"})
                 if cp.attempt >= cp.max_retries:
                     cp.stage = TaskLifecycleState.REJECTED
                     self.checkpoints.save_task(cp)
@@ -483,7 +501,7 @@ class TaskFactoryPipeline:
                 matched_mods = [
                     m.replace("/", ".") for m in _PATCH_FILE_RE.findall(patch_text)
                 ]
-                target_module = matched_mods[0] if matched_mods else "click.core"
+                target_module = matched_mods[0] if matched_mods else "unknown"
                 covered_modules.add(target_module)
                 target_comp = target_module.split(".")[-1]
                 sym_re = r"\b(?:class|def)\s+([A-Za-z_][A-Za-z0-9_]*)"
@@ -511,9 +529,8 @@ class TaskFactoryPipeline:
         if covered_modules:
             avoid_titles.insert(
                 0,
-                "COVERED MODULES (DO NOT propose in these; pick an uncovered module like "
-                "click.formatting, click.parser, click.utils, click.decorators, "
-                "click.globals, click.termui, click.testing, click.core): "
+                "COVERED MODULES (DO NOT propose these again; pick an uncovered module from "
+                "the repository map): "
                 + ", ".join(sorted(covered_modules)),
             )
 
@@ -622,7 +639,6 @@ class TaskFactoryPipeline:
                     f"Mutation score {imp_rep.final_mutation_score:.2%} < "
                     f"{target_mutation_score:.0%} gate after repair loop"
                 )
-                shutil.rmtree(pkg_dir, ignore_errors=True)
                 self.checkpoints.save_task(final_cp)
                 return False
             self.checkpoints.save_task(final_cp)
@@ -650,13 +666,14 @@ class TaskFactoryPipeline:
                 details=h_rep.summary,
             )
             if not h_rep.overall_passed:
-                final_cp.stage = TaskLifecycleState.REJECTED
                 final_cp.error_history.append(
                     f"Harbor validation failed [{h_rep.failure_category.value}]: {h_rep.summary}"
                 )
-                shutil.rmtree(pkg_dir, ignore_errors=True)
+                if h_rep.failure_category != FailureCategory.HARNESS_ERROR:
+                    final_cp.stage = TaskLifecycleState.REJECTED
+                    self.checkpoints.save_task(final_cp)
+                    return False
                 self.checkpoints.save_task(final_cp)
-                return False
             self.checkpoints.save_task(final_cp)
 
         existing_patches[slug] = patch_text

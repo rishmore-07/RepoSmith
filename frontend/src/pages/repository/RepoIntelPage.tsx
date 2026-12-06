@@ -14,7 +14,7 @@ import {
 } from "../../components/ui/Primitives";
 import { inspectRepository } from "../../services/api";
 import type { OverviewResponse, PageId, RepoInspectResult } from "../../types";
-import { extractRepoName, formatFriendlyError, humanizeTaskTitle } from "../../utils/format";
+import { extractRepoName, formatFriendlyError, formatOptionalPercent, humanizeTaskTitle } from "../../utils/format";
 
 export function RepoIntelPage({
   overview,
@@ -326,7 +326,9 @@ export function RepoIntelPage({
                           >
                             <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                               <strong>{humanizeTaskTitle(t.slug, t.title)}</strong>
-                              <Badge tone="ok">{(t.mutation_after * 100).toFixed(0)}% mut</Badge>
+                              <Badge tone={t.mutation_after === null ? "neutral" : "ok"}>
+                                {formatOptionalPercent(t.mutation_after, 0)} mut
+                              </Badge>
                             </div>
                           </button>
                         ))}

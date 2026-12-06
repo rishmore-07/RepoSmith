@@ -392,16 +392,16 @@ def test_real_git_pipeline_state_machine_mocked_llm_e2e(tmp_path: Path) -> None:
                             "proposals": [
                                 {
                                     "candidate_id": "cand-01",
-                                    "title": "Add uppercase parameter to greet",
+                                    "title": "Add greet_shout helper",
                                     "feature_summary": (
-                                        "Allow greet(name, uppercase=True) to return "
-                                        "an uppercased greeting."
+                                        "Add greet_shout(name) which returns the greeting "
+                                        "in uppercase without changing greet."
                                     ),
                                     "target_component": "greeter",
                                     "target_module": "click.greeter",
                                     "target_symbols": ["greet"],
-                                    "proposed_identifiers": ["uppercase"],
-                                    "rationale": "Simple greeting formatting extension.",
+                                    "proposed_identifiers": ["greet_shout"],
+                                    "rationale": "Additive greeting helper.",
                                     "retrieval_query": "greet",
                                 }
                             ]
@@ -428,21 +428,19 @@ def test_real_git_pipeline_state_machine_mocked_llm_e2e(tmp_path: Path) -> None:
                 return (
                     json.dumps(
                         {
-                            "slug": "click-greet-uppercase",
-                            "title": "Add uppercase parameter to greet",
+                            "slug": "click-greet-shout",
+                            "title": "Add greet_shout helper",
                             "instruction_md": (
-                                "Update `click.greeter.greet(name: str, "
-                                "uppercase: bool = False) -> str` so when "
-                                "`uppercase=True`, the returned greeting is uppercased."
+                                "Add `click.greeter.greet_shout(name: str) -> str`. "
+                                "It returns the same greeting as greet(name), uppercased. "
+                                "Do not change greet."
                             ),
                             "acceptance_criteria": [
-                                "greet('Ada') returns 'Hello, Ada!' by default.",
-                                "greet('Ada', uppercase=True) returns 'HELLO, ADA!'.",
+                                "greet_shout('Ada') returns 'HELLO, ADA!'.",
+                                "greet('Ada') still returns 'Hello, Ada!'.",
                             ],
-                            "constraints": ["Preserve existing signature compatibility."],
-                            "public_interface_summary": (
-                                "greet(name: str, uppercase: bool = False) -> str"
-                            ),
+                            "constraints": ["Do not change the existing greet function."],
+                            "public_interface_summary": "greet_shout(name: str) -> str",
                         }
                     ),
                     usage,
@@ -451,19 +449,18 @@ def test_real_git_pipeline_state_machine_mocked_llm_e2e(tmp_path: Path) -> None:
                 return (
                     json.dumps(
                         {
-                            "summary": "Add uppercase parameter to greet.",
+                            "summary": "Add greet_shout without editing greet.",
                             "edits": [
                                 {
                                     "file_path": "src/click/greeter.py",
-                                    "action": "replace",
+                                    "action": "insert_after",
                                     "target": (
                                         "def greet(name: str) -> str:\n"
                                         "    return f'Hello, {name}!'"
                                     ),
                                     "content": (
-                                        "def greet(name: str, uppercase: bool = False) -> str:\n"
-                                        "    msg = f'Hello, {name}!'\n"
-                                        "    return msg.upper() if uppercase else msg"
+                                        "\n\ndef greet_shout(name: str) -> str:\n"
+                                        "    return f'Hello, {name}!'.upper()\n"
                                     ),
                                 }
                             ],
@@ -475,19 +472,15 @@ def test_real_git_pipeline_state_machine_mocked_llm_e2e(tmp_path: Path) -> None:
                 return (
                     json.dumps(
                         {
-                            "test_file_path": "tests/test_feature_click_greet_uppercase.py",
+                            "test_file_path": "tests/test_feature_click_greet_shout.py",
                             "test_code": (
-                                "from click import greet\n\n"
-                                "def test_greet_uppercase_true() -> None:\n"
-                                "    assert greet('Ada', uppercase=True) == 'HELLO, ADA!'\n\n"
-                                "def test_greet_uppercase_false() -> None:\n"
-                                "    assert greet('Ada', uppercase=False) == 'Hello, Ada!'\n"
+                                "def test_greet_shout() -> None:\n"
+                                "    from click.greeter import greet, greet_shout\n"
+                                "    assert greet_shout('Ada') == 'HELLO, ADA!'\n"
+                                "    assert greet('Ada') == 'Hello, Ada!'\n"
                             ),
-                            "intended_test_names": [
-                                "test_greet_uppercase_true",
-                                "test_greet_uppercase_false",
-                            ],
-                            "rationale": "Verifies uppercase behavior and default preservation.",
+                            "intended_test_names": ["test_greet_shout"],
+                            "rationale": "Verifies the new helper returns an exact uppercase greeting.",
                         }
                     ),
                     usage,
@@ -536,7 +529,7 @@ def test_real_git_pipeline_state_machine_mocked_llm_e2e(tmp_path: Path) -> None:
 
     # Verify independent test author never received solution code/edits
     test_prompt = seen_prompts_by_role["independent_test_engineer"]
-    assert "msg.upper()" not in test_prompt
+    assert ".upper()" not in test_prompt
     assert "solution.patch" not in test_prompt
 
 

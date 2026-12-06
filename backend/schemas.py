@@ -97,13 +97,13 @@ class TaskSummaryView(BaseModel):
     feature_total: int = 0
     regression_passed: int = 0
     regression_failed: int = 0
-    mutation_before: float = 0.0
-    mutation_after: float = 0.0
+    mutation_before: float | None = None
+    mutation_after: float | None = None
     mutants_killed: int = 0
     mutants_survived: int = 0
     models_used: list[str] = Field(default_factory=list)
-    is_historical: bool = True
-    accepted: bool = True
+    is_historical: bool = False
+    accepted: bool = False
 
 
 class TaskDetailView(TaskSummaryView):
@@ -160,7 +160,7 @@ class GenerateRunRequest(BaseModel):
     upstream_url: str = "https://github.com/pallets/click"
     base_commit: str = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
     llm_provider: Literal["gemini", "openai"] = "gemini"
-    llm_model: str = "gemini/gemini-2.5-flash"
+    llm_model: str = "gemini/gemini-3.5-flash-lite"
     llm_fallback_model: str | None = "gemini/gemini-3.1-flash-lite"
     max_tasks: int = Field(default=1, ge=1, le=5)
     pool_size: int = Field(default=3, ge=1, le=12)

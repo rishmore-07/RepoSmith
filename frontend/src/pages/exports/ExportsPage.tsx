@@ -87,7 +87,9 @@ export function ExportsPage({ overview }: { overview: OverviewResponse }) {
     },
     {
       label: "100.00% mean AST mutation kill rate recorded across suite",
-      ok: overview.tasks.every((t) => t.mutation_after >= 0.999),
+      ok:
+        overview.tasks.length > 0 &&
+        overview.tasks.every((t) => t.mutation_after !== null && t.mutation_after >= 0.999),
     },
     {
       label: "Portable benchmark ZIP archive present & non-empty",

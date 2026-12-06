@@ -12,7 +12,7 @@ import {
 } from "../../components/ui/Primitives";
 import { fetchExportSummary, getQualityReportDownloadUrl } from "../../services/api";
 import type { ExportSummaryPayload, OverviewResponse } from "../../types";
-import { formatDuration, humanizeTaskTitle } from "../../utils/format";
+import { formatDuration, formatOptionalPercent, formatReward, humanizeTaskTitle } from "../../utils/format";
 
 export function ReportsPage({ overview }: { overview: OverviewResponse }) {
   const [tab, setTab] = useState<"visual" | "technical" | "raw">("visual");
@@ -45,10 +45,33 @@ export function ReportsPage({ overview }: { overview: OverviewResponse }) {
     componentCounts.set(t.component, (componentCounts.get(t.component) ?? 0) + 1);
   }
 
-  const meanBefore = Number(quality.mean_mutation_score_before ?? 0.9391);
-  const meanAfter = Number(quality.mean_mutation_score_after ?? 1.0);
-  const maxJaccard = Number(quality.max_pairwise_spec_jaccard ?? 0.156);
-  const totalReplayDuration = Number(replayData.duration_sec ?? 0);
+  const measuredBefore = tasks
+    .map((t) => t.mutation_before)
+    .filter((score): score is number => score !== null);
+  const measuredAfter = tasks
+    .map((t) => t.mutation_after)
+    .filter((score): score is number => score !== null);
+  const meanBefore =
+    typeof quality.mean_mutation_score_before === "number"
+      ? quality.mean_mutation_score_before
+      : measuredBefore.length
+        ? measuredBefore.reduce((sum, score) => sum + score, 0) / measuredBefore.length
+        : null;
+  const meanAfter =
+    typeof quality.mean_mutation_score_after === "number"
+      ? quality.mean_mutation_score_after
+      : measuredAfter.length
+        ? measuredAfter.reduce((sum, score) => sum + score, 0) / measuredAfter.length
+        : null;
+  const maxJaccard =
+    typeof quality.max_pairwise_spec_jaccard === "number"
+      ? quality.max_pairwise_spec_jaccard
+      : null;
+  const totalReplayDuration =
+    typeof replayData.duration_sec === "number" ? replayData.duration_sec : null;
+  const killed = tasks.reduce((sum, t) => sum + t.mutants_killed, 0);
+  const survived = tasks.reduce((sum, t) => sum + t.mutants_survived, 0);
+  const accepted = tasks.filter((t) => t.accepted).length;
 
   return (
     <div className="stack-lg">
@@ -82,25 +105,33 @@ export function ReportsPage({ overview }: { overview: OverviewResponse }) {
           <div className="grid-metrics">
             <StatCard
               label="Accepted Benchmark Tasks"
-              value={`${tasks.filter((t) => t.accepted).length} / ${tasks.length}`}
-              badge={<Badge tone="ok">100% Pass</Badge>}
-              hint="0 overlapping patch hunks across 4 components"
+              value={`${accepted} / ${tasks.length}`}
+              badge={
+                <Badge tone={tasks.length > 0 && accepted === tasks.length ? "ok" : "warn"}>
+                  {tasks.length > 0 && accepted === tasks.length ? "All accepted" : "Partial"}
+                </Badge>
+              }
+              hint="Acceptance comes from the quality report, not from the presence of a folder"
             />
             <StatCard
               label="Mean Mutation Score"
-              value={`${(meanBefore * 100).toFixed(2)}% → ${(meanAfter * 100).toFixed(2)}%`}
-              valueColor="var(--ok)"
-              hint="Measured across all 45 AST mutants in suite"
+              value={`${formatOptionalPercent(meanBefore, 2)} → ${formatOptionalPercent(meanAfter, 2)}`}
+              valueColor={meanAfter === null ? undefined : "var(--ok)"}
+              hint={
+                killed + survived > 0
+                  ? `${killed} killed and ${survived} survived across recorded mutants`
+                  : "No mutation counts recorded"
+              }
             />
             <StatCard
               label="Specification Diversity"
-              value={maxJaccard.toFixed(3)}
-              hint="Max pairwise token Jaccard (lower = more distinct)"
+              value={maxJaccard === null ? "—" : maxJaccard.toFixed(3)}
+              hint="Max pairwise token Jaccard when a diversity report exists"
             />
             <StatCard
               label="Full Harbor Replay Time"
-              value={totalReplayDuration > 0 ? formatDuration(totalReplayDuration) : "640s"}
-              hint="All 5 exported tasks validated NOP 0.0 / Oracle 1.0"
+              value={totalReplayDuration !== null && totalReplayDuration > 0 ? formatDuration(totalReplayDuration) : "—"}
+              hint="Duration is shown only when replay evidence recorded it"
             />
           </div>
 
@@ -117,8 +148,8 @@ export function ReportsPage({ overview }: { overview: OverviewResponse }) {
                 items={tasks.map((t) => ({
                   id: t.slug,
                   label: humanizeTaskTitle(t.slug, t.title),
-                  primary: t.mutation_after * 100,
-                  secondary: t.mutation_before * 100,
+                  primary: (t.mutation_after ?? 0) * 100,
+                  secondary: (t.mutation_before ?? 0) * 100,
                   unit: "%",
                 }))}
               />
@@ -224,21 +255,22 @@ export function ReportsPage({ overview }: { overview: OverviewResponse }) {
                       </td>
                       <td>
                         <Badge tone="ok">
-                          NOP {t.harbor_nop_rewards[0] ?? 0} · Ora {t.harbor_oracle_rewards[0] ?? 1}
+                          NOP {formatReward(t.harbor_nop_rewards[0])} · Ora{" "}
+                          {formatReward(t.harbor_oracle_rewards[0])}
                         </Badge>
                       </td>
                       <td className="mono tabular">
                         {t.feature_passed}/{t.feature_total} F · {t.regression_passed} R
                       </td>
                       <td className="mono tabular">
-                        {(t.mutation_before * 100).toFixed(2)}% →{" "}
+                        {formatOptionalPercent(t.mutation_before, 2)} →{" "}
                         <strong style={{ color: "var(--ok-ink)" }}>
-                          {(t.mutation_after * 100).toFixed(2)}%
+                          {formatOptionalPercent(t.mutation_after, 2)}
                         </strong>{" "}
                         ({t.mutants_killed}/{t.mutants_killed + t.mutants_survived})
                       </td>
                       <td className="mono" style={{ fontSize: 12 }}>
-                        {t.models_used.join(", ") || "gemini/gemini-2.5-flash"}
+                        {t.models_used.join(", ") || "Not recorded"}
                       </td>
                     </tr>
                   ))}

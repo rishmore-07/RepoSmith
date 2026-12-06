@@ -46,6 +46,16 @@ export function formatPercent(ratio: number | undefined | null, digits = 2): str
   return `${val.toFixed(digits)}%`;
 }
 
+export function formatOptionalPercent(ratio: number | null | undefined, digits = 1): string {
+  if (ratio === null || ratio === undefined || !Number.isFinite(ratio)) return "—";
+  return `${(ratio * 100).toFixed(digits)}%`;
+}
+
+export function formatReward(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  return String(value);
+}
+
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return "Not recorded";
   const d = new Date(iso);

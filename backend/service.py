@@ -49,10 +49,10 @@ from backend.schemas import (
 
 _MODEL_PRESETS: dict[str, list[str]] = {
     "gemini": [
-        "gemini/gemini-2.5-flash",
+        "gemini/gemini-3.5-flash-lite",
         "gemini/gemini-3.1-flash-lite",
-        "gemini/gemini-3.5-flash",
         "gemini/gemini-3-flash-preview",
+        "gemini/gemini-2.5-flash",
     ],
     "openai": [
         "openai/gpt-4o-mini",
@@ -423,21 +423,16 @@ class RepoSmithService:
                         used = [str(x) for x in d.get("models_used", []) if x]
                         if used:
                             return used
-                        if slug == "context-persistent-state":
-                            return ["gemini/gemini-3.1-flash-lite"]
                         m_data = _safe_read_json(mf) or {}
                         if m_data.get("llm_model"):
                             return [str(m_data["llm_model"])]
-                        return ["gemini/gemini-2.5-flash"]
-        if slug == "context-persistent-state":
-            return ["gemini/gemini-3.1-flash-lite"]
+                        return []
         bm = _safe_read_json(out / "export" / "benchmark_manifest.json")
         if isinstance(bm, dict):
             declared = [str(x) for x in bm.get("declared_models", []) if x]
             if declared:
                 return declared
-        return [self.settings.llm_model] if self.settings.llm_model else ["gemini/gemini-2.5-flash"]
-        return ["gemini/gemini-2.5-flash"]
+        return [self.settings.llm_model] if self.settings.llm_model else []
 
     def list_tasks(self) -> list[TaskSummaryView]:
         tasks_dir = self._effective_tasks_dir()
@@ -465,6 +460,7 @@ class RepoSmithService:
                 except Exception:
                     pass
             q = q_by_slug.get(slug, {})
+            has_quality = slug in q_by_slug
             harbor_rep, _ = self._find_latest_harbor(slug)
             nop_rewards = [float(x) for x in q.get("nop_rewards", [])] or [
                 float(t["reward"])
@@ -522,13 +518,21 @@ class RepoSmithService:
                     feature_total=f_tot,
                     regression_passed=r_pass,
                     regression_failed=r_fail,
-                    mutation_before=float(q.get("mutation_score_before", 1.0)),
-                    mutation_after=float(q.get("mutation_score_after", 1.0)),
-                    mutants_killed=int(q.get("mutants_killed", 0)),
-                    mutants_survived=int(q.get("mutants_survived", 0)),
+                    mutation_before=(
+                        float(q["mutation_score_before"])
+                        if has_quality and q.get("mutation_score_before") is not None
+                        else None
+                    ),
+                    mutation_after=(
+                        float(q["mutation_score_after"])
+                        if has_quality and q.get("mutation_score_after") is not None
+                        else None
+                    ),
+                    mutants_killed=int(q.get("mutants_killed", 0)) if has_quality else 0,
+                    mutants_survived=int(q.get("mutants_survived", 0)) if has_quality else 0,
                     models_used=self._task_model_provenance(slug),
-                    is_historical=True,
-                    accepted=bool(q.get("accepted", True)),
+                    is_historical=bool(q.get("is_historical", False)) if has_quality else False,
+                    accepted=bool(q.get("accepted", False)) if has_quality else False,
                 )
             )
         return items
@@ -707,12 +711,6 @@ class RepoSmithService:
             ms = str(candidate_model or "").strip()
             if ms and ms not in collected_models:
                 collected_models.append(ms)
-        if not collected_models:
-            if "context-persistent-state" in accepted_ids:
-                collected_models.append("gemini/gemini-3.1-flash-lite")
-            elif accepted_ids or int((m.get("budget") or {}).get("calls_made", 0) or 0) > 0:
-                collected_models.append("gemini/gemini-2.5-flash")
-
         resumable = (
             resolved_mode == "live"
             and not is_active
@@ -813,8 +811,8 @@ class RepoSmithService:
                 status=buf.status,
                 cancel_requested=buf.cancel_requested,
                 is_active=buf.is_active,
-                llm_model="gemini/gemini-2.5-flash + gemini/gemini-3.1-flash-lite (recorded)",
-                models_used=["gemini/gemini-2.5-flash", "gemini/gemini-3.1-flash-lite"],
+                llm_model=buf.llm_model or "not recorded",
+                models_used=list(buf.models_used),
                 upstream_url="https://github.com/pallets/click",
                 base_commit=DEFAULT_BASE_COMMIT,
                 max_tasks=5,
@@ -842,7 +840,7 @@ class RepoSmithService:
             is_historical=True,
             status="running",
             llm_model="historical-evidence",
-            models_used=["gemini/gemini-2.5-flash", "gemini/gemini-3.1-flash-lite"],
+            models_used=[m for t in tasks for m in t.models_used],
             upstream_url="https://github.com/pallets/click",
             base_commit=DEFAULT_BASE_COMMIT,
             max_tasks=len(tasks),
@@ -871,7 +869,10 @@ class RepoSmithService:
                                 "title": item_val.title,
                                 "target_module": item_val.component,
                                 "models_used": item_val.models_used,
-                                "harbor_docker_verified": True,
+                                "harbor_docker_verified": (
+                                    item_val.harbor_nop_rewards[:1] == [0.0]
+                                    and item_val.harbor_oracle_rewards[:1] == [1.0]
+                                ),
                                 "tokens_used": 0,
                                 "duration_sec": 0.0,
                             }
@@ -924,9 +925,18 @@ class RepoSmithService:
                 for t in tasks:
                     steps.append(
                         (
-                            f"[DEMO / HARBOR 0.25.0] {t.slug}: NOP={t.harbor_nop_rewards}, "
-                            f"Oracle={t.harbor_oracle_rewards}, Mutation={t.mutation_after:.2%}, "
-                            f"Regression={t.regression_passed} passed",
+                            (
+                                f"[DEMO / HARBOR 0.25.0] {t.slug}: "
+                                f"NOP={t.harbor_nop_rewards or 'unrecorded'}, "
+                                f"Oracle={t.harbor_oracle_rewards or 'unrecorded'}, "
+                                "Mutation="
+                                + (
+                                    "unmeasured"
+                                    if t.mutation_after is None
+                                    else f"{t.mutation_after:.2%}"
+                                )
+                                + f", Regression={t.regression_passed} passed"
+                            ),
                             _record_demo_task(t.slug, t),
                         )
                     )
@@ -943,9 +953,15 @@ class RepoSmithService:
                     "spent_tokens": 0,
                 }
                 buf.status = "completed"
+                harbor_ok = sum(
+                    1
+                    for task in tasks
+                    if task.harbor_nop_rewards[:1] == [0.0]
+                    and task.harbor_oracle_rewards[:1] == [1.0]
+                )
                 buf.append_log(
-                    "[DEMO / VERIFIED] 5/5 benchmark tasks verified "
-                    "(disjoint=True, Harbor NOP=0.0, Oracle=1.0, Mean Mutation=100.00%).",
+                    f"[DEMO] Replay finished with {len(tasks)} loaded tasks; "
+                    f"{harbor_ok} have recorded Harbor NOP 0.0 and Oracle 1.0.",
                     [],
                 )
             finally:
@@ -1101,11 +1117,11 @@ class RepoSmithService:
         return self.get_run(run_id)
 
     def inspect_repo(self, req: InspectRepoRequest) -> dict[str, Any]:
-        repo_slug = req.upstream_url.rstrip("/").split("/")[-1] or "click"
+        repo_slug = req.upstream_url.rstrip("/").removesuffix(".git").split("/")[-1] or "click"
         target_ws = (
             self.settings.workspace_dir
-            if repo_slug == "click"
-            else Path(self.workspaces_root.name) / repo_slug
+            if repo_slug == Path(self.settings.workspace_dir).name
+            else self.workspaces_root / repo_slug
         )
         run_settings = self.settings.model_copy(
             update={
@@ -1120,6 +1136,7 @@ class RepoSmithService:
             workspaces_root=self.workspaces_root,
             workspace_dir=run_settings.workspace_dir,
             cache_root=run_settings.output_dir / "cache" / "intelligence",
+            allow_unapproved=run_settings.allow_custom_repos,
         )
         graph, report = analyst.analyze(
             use_cache=req.use_cache, max_opportunities=req.max_opportunities

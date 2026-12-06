@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import ast
+import re
 import shutil
 from pathlib import Path
 from uuid import uuid4
@@ -18,12 +20,73 @@ from reposmith.agents.worktree_ops import (
     apply_code_edits,
     apply_patch_in_worktree,
     parse_pytest_counts,
-    resolve_click_test_python,
+    resolve_repo_test_python,
     run_pytest_in_worktree,
     validate_patch_applies,
 )
 from reposmith.sandbox.git_workspace import GitWorkspaceManager
 from reposmith.validation.reward import compute_reward
+
+
+def feature_gate_counts(*, passed: int, failed: int, collected: int) -> tuple[int, int]:
+    """Return ``(passed, total)`` for a feature suite, ignoring skips.
+
+    A skipped parametrization is not a failed test. A suite that only skips
+    still fails the gate, because it produced no evidence.
+    """
+    executed = passed + failed
+    if executed == 0:
+        return 0, collected
+    return passed, executed
+
+
+def passed_node_ids(log: str) -> list[str]:
+    """Return pytest node ids that the log marks as PASSED."""
+    found: list[str] = []
+    for line in log.splitlines():
+        if " PASSED" not in line or "::test_" not in line:
+            continue
+        token = line.strip().split()[0].replace("\\", "/")
+        if "::test_" in token:
+            found.append(token)
+    return found
+
+
+def drop_test_functions(source: str, drop_names: set[str]) -> str:
+    """Remove top-level test functions whose names are in ``drop_names``."""
+    tree = ast.parse(source)
+    tree.body = [
+        node
+        for node in tree.body
+        if not (
+            isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name in drop_names
+        )
+    ]
+    ast.fix_missing_locations(tree)
+    return ast.unparse(tree) + "\n"
+
+
+def oracle_feature_retry_target(error_text: str) -> str:
+    """Choose who should repair an oracle feature failure.
+
+    Constructor misuse and abstract-class instantiation are test-author mistakes.
+    The solution cannot make an existing abstract base instantiable, and it should
+    not grow constructor parameters the specification did not add.
+    """
+    lowered = error_text.lower()
+    test_authored = (
+        "missing 1 required positional argument" in lowered
+        or "positional arguments but" in lowered
+        or "can't instantiate abstract class" in lowered
+        or "cannot instantiate abstract class" in lowered
+        or (
+            "__init__()" in lowered
+            and "unexpected keyword argument" in lowered
+        )
+        or "deprecationwarning" in lowered
+        or "is deprecated and will be removed" in lowered
+    )
+    return "tests" if test_authored else "solution"
 
 
 class VerificationCoordinator:
@@ -34,7 +97,8 @@ class VerificationCoordinator:
         self.base_repo_dir = base_repo_dir
         self.base_commit = base_commit
         self.git_mgr = GitWorkspaceManager(self.workspaces_root)
-        self.python_exe = resolve_click_test_python(self.workspaces_root)
+        repo_name = Path(base_repo_dir).name
+        self.python_exe = resolve_repo_test_python(self.workspaces_root, Path(repo_name))
 
     def _run_differential_pass(
         self,
@@ -73,8 +137,11 @@ class VerificationCoordinator:
                 timeout_sec=90.0,
             )
             feat_counts = parse_pytest_counts(feat_out)
-            feat_total = len(test_output.fail_to_pass_ids)
-            feat_passed = feat_counts["passed"]
+            feat_passed, feat_total = feature_gate_counts(
+                passed=feat_counts["passed"],
+                failed=feat_counts["failed"] + feat_counts["error"],
+                collected=len(test_output.fail_to_pass_ids),
+            )
 
             # Fast fail before expensive 2,350-test regression suite when feature gate already fails
             if (patch_text is None and feat_passed > 0) or (
@@ -115,6 +182,16 @@ class VerificationCoordinator:
         tests: TestWorkOutput,
     ) -> DiagnosticReport:
         """Execute isolated NOP and Oracle differential pytest verification."""
+        if not tests.fail_to_pass_ids:
+            return DiagnosticReport(
+                passed=False,
+                failure_category=FailureCategory.HARNESS_ERROR,
+                retry_target="tests",
+                summary=(
+                    "Feature suite is empty. A task cannot be accepted without at least one "
+                    "fail-to-pass test."
+                ),
+            )
         tag = uuid4().hex[:8]
         # 1. NOP pass (pristine base + new tests)
         try:
@@ -139,8 +216,8 @@ class VerificationCoordinator:
             )
 
         nop_reward = compute_reward(
-            fail_to_pass_passed=nop_f_pass,
-            fail_to_pass_total=max(1, nop_f_tot),
+            fail_to_pass_passed=min(nop_f_pass, nop_f_tot),
+            fail_to_pass_total=nop_f_tot,
             pass_to_pass_passed=nop_r_pass,
             pass_to_pass_total=nop_r_tot,
         )
@@ -160,11 +237,37 @@ class VerificationCoordinator:
             )
 
         if nop_f_pass > 0:
-            unexpected = [
-                line.strip()
-                for line in nop_log.splitlines()
-                if " PASSED" in line and "::test_" in line
+            passed_ids = passed_node_ids(nop_log)
+            kept = [
+                node_id
+                for node_id in tests.fail_to_pass_ids
+                if node_id.replace("\\", "/") not in set(passed_ids)
             ]
+            if kept and len(kept) < len(tests.fail_to_pass_ids):
+                drop_names = {
+                    node_id.rsplit("::", 1)[-1].split("[", 1)[0] for node_id in passed_ids
+                }
+                trimmed_code = drop_test_functions(tests.test_code, drop_names)
+                trimmed = tests.model_copy(
+                    update={
+                        "test_code": trimmed_code,
+                        "fail_to_pass_ids": kept,
+                    }
+                )
+                report = self.verify_differential(
+                    run_id=run_id,
+                    solution=solution,
+                    tests=trimmed,
+                )
+                if report.revised_test_code is None:
+                    report = report.model_copy(
+                        update={
+                            "revised_test_code": trimmed_code,
+                            "revised_fail_to_pass_ids": kept,
+                        }
+                    )
+                return report
+            unexpected = passed_ids
             unexpected_note = (
                 f" Passing tests on baseline (MUST remove or make fail on baseline): {unexpected}"
                 if unexpected
@@ -214,8 +317,8 @@ class VerificationCoordinator:
             )
 
         ora_reward = compute_reward(
-            fail_to_pass_passed=ora_f_pass,
-            fail_to_pass_total=max(1, ora_f_tot),
+            fail_to_pass_passed=min(ora_f_pass, ora_f_tot),
+            fail_to_pass_total=ora_f_tot,
             pass_to_pass_passed=ora_r_pass,
             pass_to_pass_total=ora_r_tot,
         )
@@ -243,23 +346,24 @@ class VerificationCoordinator:
             )
 
         if ora_f_pass < ora_f_tot:
-            # Summarize failure without leaking hidden test code to solution author
+            # Keep exception lines and frames inside the patched sources.
+            # Do not include hidden test source from the traceback.
+            patched_paths = [
+                path.replace("\\", "/")
+                for path in re.findall(r"^diff --git a/(.+?) b/", solution.patch_text, re.M)
+            ]
             prefixes = ("FAILED", "E   ", "AssertionError", "TypeError", "AttributeError")
             summary_lines = [
                 line
                 for line in ora_log.splitlines()
                 if line.startswith(prefixes)
+                or any(path in line.replace("\\", "/") for path in patched_paths)
             ]
-            sanitized = "\n".join(summary_lines[:20]) or ora_log[-800:]
-            lowered_err = sanitized.lower()
-            is_test_sig_err = (
-                "missing 1 required positional argument" in lowered_err
-                or "positional arguments but" in lowered_err
-            )
+            sanitized = "\n".join(summary_lines[:24]) or ora_log[-800:]
             return DiagnosticReport(
                 passed=False,
                 failure_category=FailureCategory.ORACLE_FEATURE_FAIL,
-                retry_target="tests" if is_test_sig_err else "solution",
+                retry_target=oracle_feature_retry_target(sanitized),
                 summary=(
                     f"Oracle passed {ora_f_pass}/{ora_f_tot} feature tests "
                     f"(reward={ora_reward:.2f})."

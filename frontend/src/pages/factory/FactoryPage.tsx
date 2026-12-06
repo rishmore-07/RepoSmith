@@ -121,7 +121,7 @@ export function FactoryPage({
     upstream_url: provider_info.approved_repositories[0] || "https://github.com/pallets/click",
     base_commit: provider_info.pinned_base_commit,
     llm_provider: (provider_info.active_provider as "gemini" | "openai") || "gemini",
-    llm_model: provider_info.active_model || "gemini/gemini-2.5-flash",
+    llm_model: provider_info.active_model || "gemini/gemini-3.5-flash-lite",
     llm_fallback_model: provider_info.fallback_model ?? "gemini/gemini-3.1-flash-lite",
     max_tasks: 1,
     pool_size: 3,
@@ -868,7 +868,7 @@ export function FactoryPage({
                         </Badge>
                       </td>
                       <td className="mono" style={{ fontSize: 12 }}>
-                        {(t.models_used || []).join(", ") || activeRun.llm_model || "gemini/gemini-2.5-flash"}
+                        {(t.models_used || []).join(", ") || activeRun.llm_model || "Not recorded"}
                         <div style={{ color: "var(--text-muted)" }}>
                           {(t.tokens_used ?? 0).toLocaleString()} tok · {t.duration_sec ?? 0}s
                         </div>

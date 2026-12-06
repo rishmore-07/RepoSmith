@@ -113,11 +113,6 @@ def check_env_cmd() -> None:
         raise typer.Exit(code=1)
 
 
-def _not_implemented(phase_name: str) -> None:
-    console.print(f"[yellow]{phase_name} is scheduled for a later phase.[/yellow]")
-    raise typer.Exit(code=2)
-
-
 @app.command("inspect")
 def inspect_cmd(
     workspace: Annotated[
@@ -170,6 +165,7 @@ def inspect_cmd(
             cache_root=cache_root,
             use_cache=not no_cache,
             max_opportunities=max_opportunities,
+            allow_unapproved=settings.allow_custom_repos,
         )
     except (GitWorkspaceError, FileNotFoundError, ValueError) as exc:
         console.print(f"[red]Inspection failed:[/red] {exc}")

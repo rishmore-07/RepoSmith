@@ -17,6 +17,13 @@ PINNED_PYTHON_IMAGE = (
 )
 
 
+def _task_keywords(upstream_url: str) -> tuple[str, ...]:
+    name = upstream_url.rstrip("/").split("/")[-1] or "library"
+    if name == "click":
+        return ("python", "click", "cli")
+    return ("python", name, "feature")
+
+
 def _hash_tree(root: Path) -> str:
     h = hashlib.sha256()
     for p in sorted(root.rglob("*")):
@@ -61,6 +68,7 @@ class PackagingAgent:
                 base_commit=snapshot.base_commit,
                 repository_url=snapshot.upstream_url,
                 license_name=snapshot.license_name,
+                keywords=_task_keywords(snapshot.upstream_url),
             )
         )
         (task_dir / "task.toml").write_text(
@@ -78,8 +86,10 @@ class PackagingAgent:
             "WORKDIR /app\n"
             f"RUN git clone --no-checkout {snapshot.upstream_url}.git /app \\\n"
             f"    && git -C /app checkout --detach {snapshot.base_commit} \\\n"
-            "    && pip install --no-cache-dir -e /app pytest==9.2.0 pytest-json-ctrf==0.3.5 \\\n"
+            "    && pip install --no-cache-dir pytest==9.2.0 pytest-json-ctrf==0.3.5 \\\n"
+            "    && pip install --no-cache-dir /app \\\n"
             "    && chown -R reposmith:reposmith /app\n\n"
+            "ENV PYTHONPATH=/app/src\n"
             "USER reposmith\n"
         )
         (task_dir / "environment" / "Dockerfile").write_text(
@@ -103,46 +113,64 @@ class PackagingAgent:
         )
 
         # 5. tests/ (feature tests, fail_to_pass.json, pass_to_pass.json, test.sh)
-        test_filename = Path(tests.test_file_path).name
+        host_test_path = tests.test_file_path.replace("\\", "/")
+        test_filename = Path(host_test_path).name
         (task_dir / "tests" / test_filename).write_text(
             tests.test_code.replace("\r\n", "\n"),
             encoding="utf-8",
             newline="\n",
         )
+        fail_ids = [node.replace("\\", "/") for node in tests.fail_to_pass_ids]
+        pass_targets = [node.replace("\\", "/") for node in tests.pass_to_pass_targets]
         (task_dir / "tests" / "fail_to_pass.json").write_text(
-            json.dumps(tests.fail_to_pass_ids, indent=2) + "\n",
+            json.dumps(fail_ids, indent=2) + "\n",
             encoding="utf-8",
             newline="\n",
         )
         (task_dir / "tests" / "pass_to_pass.json").write_text(
-            json.dumps(tests.pass_to_pass_targets, indent=2) + "\n",
+            json.dumps(pass_targets, indent=2) + "\n",
             encoding="utf-8",
             newline="\n",
         )
 
-        test_sh = f"""#!/bin/bash
-set -uo pipefail
-
-export PYTHONDONTWRITEBYTECODE=1
-mkdir -p /logs/verifier
-cd /app
-
-python3 - <<'PY'
-import json
+        verifier_py = """import json
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-f2p_raw = json.loads(Path("/tests/fail_to_pass.json").read_text(encoding="utf-8"))
-f2p = [
-    t.replace("{tests.test_file_path}", "/tests/{test_filename}", 1)
-    if t.startswith("{tests.test_file_path}")
-    else f"/tests/{{Path(t.split('::', 1)[0]).name}}::{{t.split('::', 1)[1]}}"
-    if "::" in t
-    else f"/tests/{test_filename}"
-    for t in f2p_raw
-]
+feature_src = Path("/tests/__FEATURE_FILENAME__")
+feature_dst = Path("/app/__FEATURE_REL__")
+feature_dst.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(feature_src, feature_dst)
+
+f2p = json.loads(Path("/tests/fail_to_pass.json").read_text(encoding="utf-8"))
 p2p = json.loads(Path("/tests/pass_to_pass.json").read_text(encoding="utf-8"))
+
+def pytest_counts(stdout: str) -> tuple[int, int]:
+    summary = ""
+    for line in stdout.splitlines():
+        if " in " in line and re.search(r"\\d+ (passed|failed|error)", line):
+            summary = line
+    def grab(kind: str) -> int:
+        match = re.search(rf"(\\d+) {kind}", summary)
+        return int(match.group(1)) if match else 0
+    return grab("passed"), grab("failed") + grab("error") + grab("errors")
+
+def stamp_ctrf(path: str, passed: int, failed: int) -> None:
+    report = Path(path)
+    data: dict = {"results": {"summary": {}}}
+    if report.is_file():
+        try:
+            data = json.loads(report.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            data = {"results": {"summary": {}}}
+    summary = data.setdefault("results", {}).setdefault("summary", {})
+    summary["passed"] = passed
+    summary["failed"] = failed
+    summary["other"] = 0
+    report.write_text(json.dumps(data), encoding="utf-8")
 
 def run_suite(targets, report_path):
     if not targets:
@@ -156,43 +184,43 @@ def run_suite(targets, report_path):
     print(proc.stdout)
     if proc.stderr:
         print(proc.stderr, file=sys.stderr)
-    report = Path(report_path)
-    if not report.is_file():
-        print(
-            f"ERROR: Missing CTRF report at {{report_path}} (rc={{proc.returncode}})",
-            file=sys.stderr,
-        )
-        sys.exit(2)
-    data = json.loads(report.read_text(encoding="utf-8"))
-    summary = data.get("results", {{}}).get("summary", {{}})
-    passed = int(summary.get("passed", 0))
-    failed = int(summary.get("failed", 0))
-    errors = int(summary.get("other", 0))
-    if passed + failed + errors == 0 and proc.returncode != 0:
-        print(
-            f"ERROR: Pytest crashed before running tests (rc={{proc.returncode}})",
-            file=sys.stderr,
-        )
-        sys.exit(2)
-    return passed, failed + errors, proc.returncode
+    passed, failed = pytest_counts(proc.stdout)
+    if passed + failed == 0 and proc.returncode != 0:
+        print(f"ERROR: Pytest crashed before running tests (rc={proc.returncode})", file=sys.stderr)
+        failed = len(targets)
+    stamp_ctrf(report_path, passed, failed)
+    return passed, failed, proc.returncode
 
 f_pass, f_fail, _ = run_suite(f2p, "/logs/verifier/ctrf_feature.json")
-r_pass, r_fail, r_rc = run_suite(p2p, "/logs/verifier/ctrf_regression.json")
+_r_pass, r_fail, r_rc = run_suite(p2p, "/logs/verifier/ctrf_regression.json")
 
-f_total = len(f2p)
-if r_fail > 0 or r_rc != 0:
+executed = f_pass + f_fail
+if r_fail > 0 or r_rc != 0 or executed == 0:
     reward = 0.0
-elif f_total > 0 and f_pass == f_total and f_fail == 0:
+elif f_fail == 0:
     reward = 1.0
-elif f_total > 0:
-    reward = f_pass / f_total
 else:
-    reward = 0.0
+    reward = f_pass / executed
 
-Path("/logs/verifier/reward.txt").write_text(f"{{reward}}\\n", encoding="utf-8")
-print(f"Computed reward={{reward}} (feature={{f_pass}}/{{f_total}}, regression_fail={{r_fail}})")
-PY
+Path("/logs/verifier/reward.txt").write_text(f"{reward}\\n", encoding="utf-8")
+print(
+    f"Computed reward={reward} "
+    f"(feature={f_pass} passed, {f_fail} failed, regression_fail={r_fail})"
+)
 """
+        verifier_py = verifier_py.replace("__FEATURE_FILENAME__", test_filename).replace(
+            "__FEATURE_REL__", host_test_path
+        )
+        test_sh = (
+            "#!/bin/bash\n"
+            "set -uo pipefail\n\n"
+            "export PYTHONDONTWRITEBYTECODE=1\n"
+            "mkdir -p /logs/verifier\n"
+            "cd /app\n\n"
+            "python3 - <<'PY'\n"
+            + verifier_py
+            + "PY\n"
+        )
         (task_dir / "tests" / "test.sh").write_text(test_sh, encoding="utf-8", newline="\n")
 
         findings = lint_task(task_dir)

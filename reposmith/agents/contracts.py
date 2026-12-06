@@ -183,6 +183,8 @@ class DiagnosticReport(BaseModel):
     oracle_pass_to_pass_total: int = 0
     nop_reward: float | None = None
     oracle_reward: float | None = None
+    revised_test_code: str | None = None
+    revised_fail_to_pass_ids: list[str] | None = None
 
 
 class PackagedTaskResult(BaseModel):
@@ -206,6 +208,8 @@ class MutationGapAnalysis(BaseModel):
 
 class TestRepairDraft(BaseModel):
     """Structured output of AdversarialTestRepairAgent."""
+
+    __test__ = False
 
     reasoning_summary: str = Field(min_length=15)
     target_gaps_addressed: list[str] = Field(default_factory=list, min_length=1)

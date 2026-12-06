@@ -98,8 +98,8 @@ export interface TaskSummaryView {
   feature_total: number;
   regression_passed: number;
   regression_failed: number;
-  mutation_before: number;
-  mutation_after: number;
+  mutation_before: number | null;
+  mutation_after: number | null;
   mutants_killed: number;
   mutants_survived: number;
   models_used: string[];

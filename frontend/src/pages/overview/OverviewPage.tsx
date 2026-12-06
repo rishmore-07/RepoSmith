@@ -14,7 +14,14 @@ import {
 } from "lucide-react";
 import { Badge, Button, Card, CardHeader, StatCard } from "../../components/ui/Primitives";
 import type { OverviewResponse, PageId } from "../../types";
-import { describeRunStatus, formatBytes, formatDuration, humanizeTaskTitle } from "../../utils/format";
+import {
+  describeRunStatus,
+  formatBytes,
+  formatDuration,
+  formatOptionalPercent,
+  formatReward,
+  humanizeTaskTitle,
+} from "../../utils/format";
 
 interface PipelineStageInfo {
   id: number;
@@ -106,16 +113,27 @@ export function OverviewPage({
 }) {
   const [selectedStage, setSelectedStage] = useState<number>(6);
   const quality = overview.benchmark_summary as Record<string, unknown>;
-  const acceptedCount = Number(quality.accepted_tasks ?? overview.tasks.length);
+  const acceptedCount = Number(quality.accepted_tasks ?? overview.tasks.filter((t) => t.accepted).length);
   const totalTasks = Number(quality.total_tasks ?? overview.tasks.length);
-  const meanAfter = Number(quality.mean_mutation_score_after ?? 1.0);
+  const scored = overview.tasks
+    .map((t) => t.mutation_after)
+    .filter((score): score is number => score !== null);
+  const meanFromTasks = scored.length
+    ? scored.reduce((sum, score) => sum + score, 0) / scored.length
+    : null;
+  const meanAfter =
+    typeof quality.mean_mutation_score_after === "number"
+      ? quality.mean_mutation_score_after
+      : meanFromTasks;
   const showcase = overview.mutation_showcase;
-  const exportReady = Boolean(overview.export_verification?.overall_passed ?? overview.tasks.length > 0);
-  const archiveSize =
-    (overview.export_verification?.archive_size_bytes as number | undefined) ?? 62954;
+  const exportPassed = overview.export_verification?.overall_passed === true;
+  const archiveSize = overview.export_verification?.archive_size_bytes;
   const activeStageObj = PIPELINE_STAGES.find((s) => s.id === selectedStage) ?? PIPELINE_STAGES[0];
+  const harborVerified = overview.tasks.filter(
+    (t) => t.harbor_nop_rewards[0] === 0 && t.harbor_oracle_rewards[0] === 1
+  ).length;
 
-  const regSample = overview.tasks[0]?.regression_passed ?? 556;
+  const regSample = overview.tasks.find((t) => t.regression_passed > 0)?.regression_passed ?? 0;
   const regFailed = overview.tasks.reduce((acc, t) => acc + t.regression_failed, 0);
 
   return (
@@ -135,7 +153,7 @@ export function OverviewPage({
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
               <Badge tone="info">Innodata Track 1 · Proof-Carrying Task Factory</Badge>
               <Badge tone={overview.docker.connected ? "ok" : "neutral"} dot>
-                {overview.docker.connected ? "Live Harbor Enabled" : "Safe Mode Verified"}
+                {overview.docker.connected ? "Harbor CLI ready" : "Safe Mode Verified"}
               </Badge>
             </div>
             <h1 className="page-title" style={{ fontSize: 22 }}>
@@ -168,35 +186,53 @@ export function OverviewPage({
           label="Accepted Benchmark Tasks"
           value={`${acceptedCount} / ${totalTasks}`}
           badge={<Badge tone="ok">Disjoint</Badge>}
-          hint="Zero conflicting hunks across 4 Click modules"
+          hint={
+            overview.tasks.length
+              ? `${new Set(overview.tasks.map((t) => t.component)).size} components represented`
+              : "No accepted tasks loaded"
+          }
         />
         <StatCard
           label="Final Mutation Score"
-          value={`${(meanAfter * 100).toFixed(1)}%`}
-          valueColor="var(--ok)"
-          badge={<Badge tone="ok">Historical</Badge>}
+          value={formatOptionalPercent(meanAfter, 1)}
+          valueColor={meanAfter === null ? undefined : "var(--ok)"}
+          badge={<Badge tone={meanAfter === null ? "neutral" : "ok"}>{meanAfter === null ? "Unmeasured" : "Measured"}</Badge>}
           hint={
             showcase
-              ? `Flagship task repaired ${(showcase.initial_mutation_score * 100).toFixed(2)}% → 100%`
-              : "All mutants caught across accepted suite"
+              ? `Flagship task repaired ${formatOptionalPercent(showcase.initial_mutation_score, 2)} → ${formatOptionalPercent(showcase.final_mutation_score, 2)}`
+              : "Shown only when mutation reports exist"
           }
         />
         <StatCard
           label="Harbor 0.25.0 Validation"
-          value="NOP 0.0 / Oracle 1.0"
-          badge={<Badge tone="ok">5 / 5</Badge>}
-          hint="Verified in --network=none Linux containers"
+          value={
+            overview.tasks.length === 0
+              ? "No tasks"
+              : harborVerified === overview.tasks.length
+                ? "NOP 0.0 / Oracle 1.0"
+                : `${harborVerified} verified`
+          }
+          badge={
+            <Badge tone={harborVerified === overview.tasks.length && overview.tasks.length > 0 ? "ok" : "warn"}>
+              {harborVerified} / {overview.tasks.length}
+            </Badge>
+          }
+          hint="Counts tasks whose recorded NOP reward is 0 and Oracle reward is 1"
         />
         <StatCard
           label="Regression Test Results"
-          value={`${regSample} passed`}
-          hint={`${regFailed} regression failures across all 5 tasks`}
+          value={regSample > 0 ? `${regSample} passed` : "—"}
+          hint={`${regFailed} regression failures across ${overview.tasks.length} tasks`}
         />
         <StatCard
           label="Benchmark Export Readiness"
-          value={exportReady ? "Ready" : "Pending"}
-          badge={<Badge tone={exportReady ? "ok" : "warn"}>{formatBytes(archiveSize)}</Badge>}
-          hint="SHA-256 verified portable archive"
+          value={exportPassed ? "Ready" : "Pending"}
+          badge={
+            <Badge tone={exportPassed ? "ok" : "warn"}>
+              {typeof archiveSize === "number" ? formatBytes(archiveSize) : "—"}
+            </Badge>
+          }
+          hint="Ready only when export verification recorded an overall pass"
         />
       </div>
 
@@ -220,6 +256,7 @@ export function OverviewPage({
                 key={stage.id}
                 type="button"
                 className={`pipeline-step ${isSel ? "selected" : ""}`}
+                aria-pressed={isSel}
                 onClick={() => setSelectedStage(stage.id)}
               >
                 <div
@@ -339,7 +376,7 @@ export function OverviewPage({
         <Card>
           <CardHeader
             title="Accepted Benchmark Tasks"
-            description="Five independently Harbor-verified tasks from Click 8.5.1."
+            description="Tasks loaded from packaged evidence. Rewards appear only when a run recorded them."
             actions={
               <Button size="sm" variant="ghost" onClick={() => onNavigate("tasks")}>
                 View All <ArrowRight size={14} />
@@ -368,7 +405,9 @@ export function OverviewPage({
                   <span style={{ fontWeight: 600, fontSize: 13 }}>
                     {humanizeTaskTitle(t.slug, t.title)}
                   </span>
-                  <Badge tone="ok">{(t.mutation_after * 100).toFixed(0)}% mut</Badge>
+                  <Badge tone={t.mutation_after === null ? "neutral" : "ok"}>
+                    {formatOptionalPercent(t.mutation_after, 0)} mut
+                  </Badge>
                 </div>
                 <div
                   style={{
@@ -384,7 +423,8 @@ export function OverviewPage({
                     +{t.patch_added}/-{t.patch_removed}
                   </span>
                   <span>
-                    NOP {t.harbor_nop_rewards[0] ?? 0} · Oracle {t.harbor_oracle_rewards[0] ?? 1}
+                    NOP {formatReward(t.harbor_nop_rewards[0])} · Oracle{" "}
+                    {formatReward(t.harbor_oracle_rewards[0])}
                   </span>
                 </div>
               </button>

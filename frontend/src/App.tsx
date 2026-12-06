@@ -133,6 +133,9 @@ function AppContent() {
 
   return (
     <div className={shellClass}>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <Sidebar
         activePage={page}
         collapsed={sidebarCollapsed}
@@ -169,7 +172,7 @@ function AppContent() {
           }
         />
 
-        <main className="page-viewport">
+        <main id="main-content" className="page-viewport">
           {err && (
             <div style={{ marginBottom: 16 }}>
               <AlertBanner

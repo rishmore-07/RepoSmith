@@ -23,6 +23,7 @@ def analyze_repository(
     cache_root: Path,
     use_cache: bool = True,
     max_opportunities: int = 10,
+    allow_unapproved: bool = False,
 ) -> tuple[RepoKnowledgeGraph, bool]:
     """Ingest a pinned repository and build or load its RepoKnowledgeGraph.
 
@@ -33,6 +34,7 @@ def analyze_repository(
         upstream_url=upstream_url,
         base_commit=base_commit,
         workspace_dir=workspace_dir,
+        allow_unapproved=allow_unapproved,
     )
     resolved_workspace = git_mgr.resolve_workspace_path(workspace_dir)
 

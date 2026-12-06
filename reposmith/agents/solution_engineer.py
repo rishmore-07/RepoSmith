@@ -26,6 +26,37 @@ _PY_KEYWORDS = frozenset(
 )
 
 
+def assert_patch_preserves_existing_code(patch_text: str) -> None:
+    """Reject patches that rewrite existing functions.
+
+    A new Click feature has to be a new method. Editing an existing body breaks
+    the upstream suite. Pure insertions have no deleted code lines.
+    """
+    removed = [
+        line[1:]
+        for line in patch_text.splitlines()
+        if line.startswith("-") and not line.startswith("---")
+    ]
+    deleted_defs = [
+        line.strip()
+        for line in removed
+        if re.match(r"(async\s+def |def |class )", line.strip())
+    ]
+    if deleted_defs:
+        raise WorktreeOpError(
+            "Patch deletes an existing function or class "
+            f"({deleted_defs[0]}). Add a new method instead."
+        )
+    code_removed = [
+        line for line in removed if line.strip() and not line.strip().startswith("#")
+    ]
+    if len(code_removed) > 8:
+        raise WorktreeOpError(
+            f"Patch deletes {len(code_removed)} existing code lines. "
+            "Add a new method or function. Do not modify existing function bodies."
+        )
+
+
 def _extract_file_excerpt(worktree_dir: Path, edits: list[CodeEditOp]) -> str:
     """Return verbatim excerpts from modified/failed target files so retries have exact text."""
     snippets: list[str] = []
@@ -140,19 +171,14 @@ class SolutionEngineer:
             "You are SolutionEngineer. Implement the requested feature cleanly in the repository.\n"
             "Rules:\n"
             "1. Only edit files under `src/` (never touch `tests/`).\n"
-            "2. Preserve existing behavior, typing annotations, and backward compatibility.\n"
-            "3. Prefer AST symbol-aware edits: use `replace_symbol` (setting `symbol` to e.g. "
-            "`ClassName.method` or `func`) whenever modifying an existing function/method body "
-            "(provide the COMPLETE replacement `def ...:` function/method); use `insert_method` "
-            "(setting `symbol` to `ClassName`) to add a new method inside a class; use "
-            "`insert_after_symbol` / `append_module` ONLY for adding sibling top-level functions, "
-            "classes, or `__imports__` (NEVER use `insert_after_symbol` to inject statements "
-            "inside a method!).\n"
-            "4. Alternatively use `replace` or `insert_after` ONLY with an exact unique verbatim "
-            "`target` copied directly from the provided context. For long (>60 lines) existing "
-            "methods, keep ALL existing branches/return values intact or use targeted `replace` so "
-            "regression tests never break.\n"
-            "5. Keep changes minimal, idiomatic, and self-contained."
+            "2. ADD a new method or function. Do not replace, delete, or rewrite any existing "
+            "function body or signature. Existing tests must pass when the new API is not called.\n"
+            "3. Use `insert_method` with `symbol` set to the existing class name, or "
+            "`append_module` for a new top-level function. Do not use `replace_symbol` or "
+            "`replace` on an existing function.\n"
+            "4. The new method must be deterministic and must not read the network, the clock, "
+            "or the terminal width.\n"
+            "5. Keep the addition small enough that the diff contains no deleted code lines."
         )
         base_prompt = (
             f"Frozen Specification ({spec.title}):\n{spec.instruction_md}\n\n"
@@ -187,6 +213,18 @@ class SolutionEngineer:
             run_hidden(["git", "clean", "-fd"], cwd=worktree_dir)
 
             try:
+                blocked = [
+                    edit.action
+                    for edit in result.parsed.edits
+                    if edit.action in {"replace", "replace_symbol"}
+                ]
+                if blocked:
+                    raise WorktreeOpError(
+                        "Edits used "
+                        + ", ".join(blocked)
+                        + ". Use insert_method (symbol = existing class) or append_module "
+                        "for a new function. Do not replace an existing function."
+                    )
                 modified = apply_code_edits(
                     worktree_dir,
                     result.parsed.edits,
@@ -202,6 +240,7 @@ class SolutionEngineer:
                 patch_text = generate_git_diff(worktree_dir)
                 if not patch_text.strip():
                     raise WorktreeOpError("Generated edits produced an empty git diff.")
+                assert_patch_preserves_existing_code(patch_text)
                 run_hidden(["git", "checkout", "--", "."], cwd=worktree_dir)
                 run_hidden(["git", "clean", "-fd"], cwd=worktree_dir)
                 validate_patch_applies(worktree_dir, patch_text)
@@ -217,6 +256,8 @@ class SolutionEngineer:
                     usage=total_usage,
                 )
             except WorktreeOpError as exc:
+                run_hidden(["git", "checkout", "--", "."], cwd=worktree_dir)
+                run_hidden(["git", "clean", "-fd"], cwd=worktree_dir)
                 excerpt = _extract_file_excerpt(worktree_dir, result.parsed.edits)
                 if attempt >= 2:
                     raise WorktreeOpError(

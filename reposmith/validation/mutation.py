@@ -23,8 +23,8 @@ from uuid import uuid4
 from harbor.models.task.config import TaskConfig
 from pydantic import BaseModel, Field
 
-from reposmith.agents.worktree_ops import parse_pytest_counts, resolve_click_test_python
-from reposmith.sandbox.git_workspace import scoped_safe_directory_args
+from reposmith.agents.worktree_ops import parse_pytest_counts, resolve_repo_test_python
+from reposmith.sandbox.git_workspace import resolve_workspace_repo, scoped_safe_directory_args
 from reposmith.sandbox.subprocess_utils import run_hidden, subprocess_creationflags
 from reposmith.schemas import ensure_within_root
 
@@ -741,9 +741,8 @@ class MutationRunner:
         patch_path = resolved_task / "solution" / "solution.patch"
         patch_text = patch_path.read_text(encoding="utf-8")
 
-        repo_dir = self.workspaces_root / "click"
-        if not repo_dir.is_dir():
-            raise FileNotFoundError(f"Pinned upstream workspace not found: {repo_dir}")
+        repo_url = str(cfg.metadata.get("repository", ""))
+        repo_dir = resolve_workspace_repo(self.workspaces_root, repo_url or None)
 
         effective_workers = max(1, min(workers or min(4, os.cpu_count() or 2), 8))
         effective_run_id = run_id or (
@@ -756,7 +755,7 @@ class MutationRunner:
         mutants_dir.mkdir(parents=True, exist_ok=True)
         report_file = ev_dir / "mutation_report.json"
 
-        python_exe = resolve_click_test_python(self.workspaces_root)
+        python_exe = resolve_repo_test_python(self.workspaces_root, repo_dir)
         test_files = sorted(
             f"tests/{p.name}"
             for p in (resolved_task / "tests").glob("test_*.py")

@@ -53,8 +53,12 @@ class SpecificationAgent:
             "exact dictionary keys (if returning a dict/JSON), exceptions, and edge cases so "
             "independent solution and test authors implement and assert the exact same contract.\n"
             "2. Do NOT prescribe internal private helper names or paste implementation code.\n"
-            "3. State backward-compatibility guarantees for existing behavior.\n"
-            "4. Produce a lowercase hyphenated `slug` (3-60 chars, `[a-z0-9-]`)."
+            "3. The feature must be a NEW public method or function. Do not require any change "
+            "to an existing function signature or body. Existing behavior stays identical when "
+            "the new API is not called.\n"
+            "4. State exact return values the tests can assert with equality, not loose "
+            "membership checks.\n"
+            "5. Produce a lowercase hyphenated `slug` (3-60 chars, `[a-z0-9-]`)."
         )
         user_prompt = (
             f"Proposal: {proposal.title}\n"
@@ -74,6 +78,19 @@ class SpecificationAgent:
             max_output_tokens=4096,
         )
         draft = result.parsed
+        additive = (
+            "Add the new public API only. Do not change the signature or body of any existing "
+            "function. Existing tests must pass when the new API is not called."
+        )
+        if additive not in draft.constraints:
+            draft.constraints.append(additive)
+        if "Do not modify existing function bodies" not in draft.instruction_md:
+            draft.instruction_md = (
+                draft.instruction_md.rstrip()
+                + "\n\nImplementation constraint: add a new method or function only. "
+                "Do not modify existing function bodies or signatures. "
+                "Tests must call the new API and assert exact return values.\n"
+            )
         freeze_payload = "\n".join(
             [
                 draft.title,

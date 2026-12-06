@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APPROVED_UPSTREAM_REPOS: frozenset[str] = frozenset(
@@ -37,7 +37,7 @@ class Settings(BaseSettings):
         validation_alias="REPOSMITH_LLM_PROVIDER",
     )
     llm_model: str = Field(
-        default="gemini/gemini-2.5-flash",
+        default="gemini/gemini-3.5-flash-lite",
         validation_alias="REPOSMITH_LLM_MODEL",
     )
     llm_fallback_model: str | None = Field(
@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     upstream_url: str = Field(
         default=DEFAULT_UPSTREAM_URL,
         validation_alias="REPOSMITH_UPSTREAM_URL",
+    )
+    allow_custom_repos: bool = Field(
+        default=False,
+        validation_alias="REPOSMITH_ALLOW_CUSTOM_REPOS",
     )
     base_commit: str = Field(
         default=DEFAULT_BASE_COMMIT,
@@ -90,14 +94,20 @@ class Settings(BaseSettings):
 
     @field_validator("upstream_url")
     @classmethod
-    def _validate_upstream_url(cls, value: str) -> str:
+    def _normalize_upstream_url(cls, value: str) -> str:
         normalized = value.strip().rstrip("/").removesuffix(".git")
-        if normalized not in APPROVED_UPSTREAM_REPOS:
+        if not normalized:
+            raise ValueError("upstream_url must not be empty")
+        return normalized
+
+    @model_validator(mode="after")
+    def _validate_approved_upstream(self) -> Settings:
+        if not self.allow_custom_repos and self.upstream_url not in APPROVED_UPSTREAM_REPOS:
             allowed = ", ".join(sorted(APPROVED_UPSTREAM_REPOS))
             raise ValueError(
-                f"Unsupported upstream repository {value!r}; must be one of: {allowed}"
+                f"Unsupported upstream repository {self.upstream_url!r}; must be one of: {allowed}"
             )
-        return normalized
+        return self
 
     @field_validator("base_commit")
     @classmethod

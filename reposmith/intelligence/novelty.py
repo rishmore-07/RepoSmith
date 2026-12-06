@@ -65,10 +65,21 @@ def check_feature_novelty(
     public_api: list[PublicApiEntry],
     documentation: DocumentationInventory,
     test_mapping: TestMapping,
+    anchor_symbols: list[str] | None = None,
 ) -> NoveltyCheckResult:
-    """Evaluate whether a proposed feature already exists in AST symbols, docs, or tests."""
+    """Evaluate whether a proposed feature already exists in AST symbols, docs, or tests.
+
+    ``anchor_symbols`` are existing hosts the feature is allowed to extend. Matching
+    those names is expected and is not treated as proof the feature already exists.
+    """
     proposal_tokens = _norm_tokens(f"{title} {summary} {' '.join(proposed_identifiers)}")
     lowered_ids = {ident.strip().lower() for ident in proposed_identifiers if ident.strip()}
+    anchors = {
+        symbol.split(".")[-1].strip().lower()
+        for symbol in (anchor_symbols or [])
+        if symbol.strip()
+    }
+    novel_ids = {ident for ident in lowered_ids if ident not in anchors}
 
     matched_symbols: list[str] = []
     matched_docs: list[str] = []
@@ -102,7 +113,7 @@ def check_feature_novelty(
 
     exact_hits = [
         existing_identifiers[ident]
-        for ident in sorted(lowered_ids)
+        for ident in sorted(novel_ids)
         if ident in existing_identifiers
     ]
     if exact_hits:
@@ -125,7 +136,7 @@ def check_feature_novelty(
     matching_tests = [
         tc.node_id
         for tc in test_mapping.test_cases
-        if lowered_ids and any(ident in tc.name.lower() for ident in lowered_ids if len(ident) >= 5)
+        if novel_ids and any(ident in tc.name.lower() for ident in novel_ids if len(ident) >= 5)
     ]
     if len(matching_tests) >= 2:
         reasons.append(

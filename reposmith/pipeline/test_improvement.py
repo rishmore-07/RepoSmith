@@ -24,10 +24,11 @@ from reposmith.agents.test_repair_agent import (
 from reposmith.agents.worktree_ops import (
     parse_collected_node_ids,
     parse_pytest_counts,
-    resolve_click_test_python,
+    resolve_repo_test_python,
     run_pytest_in_worktree,
 )
 from reposmith.providers import ProviderClient, TokenUsage
+from reposmith.sandbox.git_workspace import resolve_workspace_repo
 from reposmith.schemas import ensure_within_root
 from reposmith.validation.harbor_runner import HarborRunner
 from reposmith.validation.mutation import (
@@ -197,6 +198,8 @@ def _verify_tests_differential_isolated(
 class TestImprovementPipeline:
     """Reusable bounded adversarial test repair loop backed by MutationRunner & HarborRunner."""
 
+    __test__ = False
+
     def __init__(
         self,
         *,
@@ -240,10 +243,9 @@ class TestImprovementPipeline:
         instruction_md = (resolved_task / "instruction.md").read_text(encoding="utf-8")
         patch_text = (resolved_task / "solution" / "solution.patch").read_text(encoding="utf-8")
 
-        repo_dir = self.workspaces_root / "click"
-        if not repo_dir.is_dir():
-            raise FileNotFoundError(f"Pinned upstream workspace not found: {repo_dir}")
-        python_exe = resolve_click_test_python(self.workspaces_root)
+        repo_url = str(cfg.metadata.get("repository", ""))
+        repo_dir = resolve_workspace_repo(self.workspaces_root, repo_url or None)
+        python_exe = resolve_repo_test_python(self.workspaces_root, repo_dir)
 
         test_candidates = sorted((resolved_task / "tests").glob("test_*.py"))
         if not test_candidates:

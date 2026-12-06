@@ -29,6 +29,18 @@ def test_settings_reject_unapproved_upstream(
         Settings(upstream_url="https://github.com/pallets/flask")
 
 
+def test_settings_allow_explicit_custom_repository(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    settings = Settings(
+        upstream_url="https://github.com/pallets/markupsafe",
+        allow_custom_repos=True,
+    )
+    assert settings.upstream_url == "https://github.com/pallets/markupsafe"
+    assert settings.allow_custom_repos is True
+
+
 def test_settings_reject_short_commit_sha(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

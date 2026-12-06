@@ -20,6 +20,7 @@ from reposmith.agents.worktree_ops import (
 )
 from reposmith.providers import ProviderClient, TokenUsage
 from reposmith.sandbox.subprocess_utils import run_hidden
+from reposmith.validation.test_quality import tautological_assert_messages
 
 
 class IndependentTestEngineer:
@@ -68,8 +69,17 @@ class IndependentTestEngineer:
             "any standalone 'default / no-hook / fallback-unchanged' test that passes on the "
             "pristine base commit (check default behavior inside a test that also verifies "
             "the new API!).\n"
-            "5. Instantiate `click.testing.CliRunner()` directly inside tests instead of taking "
-            "external `runner` pytest fixture parameters so tests stay standalone in Docker."
+            "5. Every assertion must be a single exact comparison (`==`, `is`, `isinstance`, "
+            "or `pytest.raises`). Never write `assert cond or other_cond`. Unicode escapes "
+            "are real characters: `'\\u003c'` is `'<'`.\n"
+            "6. Call only concrete public classes. Never instantiate an abstract base, "
+            "and never pass constructor keywords that are not in the pristine signature "
+            "unless the frozen specification explicitly adds that parameter. "
+            "Do not assert terminal width, color, or other environment-dependent numbers.\n"
+            "7. Call the new function or method directly. Do not drive it through CliRunner "
+            "and do not call APIs marked deprecated.\n"
+            "8. Do not depend on external pytest fixtures. Import the package under test "
+            "inside each test function and call its public API directly."
         )
         base_prompt = (
             f"Target test file path: {expected_rel_path}\n"
@@ -136,6 +146,9 @@ class IndependentTestEngineer:
                 collected = parse_collected_node_ids(collect_out)
                 if not collected:
                     raise WorktreeOpError(f"No pytest test cases collected in {test_rel}")
+                tautologies = tautological_assert_messages(result.parsed.test_code)
+                if tautologies:
+                    raise WorktreeOpError("Tautological assertions: " + "; ".join(tautologies))
 
                 return TestWorkOutput(
                     test_file_path=test_rel,

@@ -5,6 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from reposmith.agents.solution_engineer import assert_patch_preserves_existing_code
+from reposmith.agents.worktree_ops import WorktreeOpError
 from reposmith.schemas import (
     RepositorySnapshot,
     TaskLifecycleState,
@@ -87,3 +89,71 @@ def test_repository_snapshot_and_lifecycle_enum() -> None:
     )
     assert snap.baseline_passed is True
     assert TaskLifecycleState.ACCEPTED.value == "ACCEPTED"
+
+
+def test_skipped_feature_tests_are_not_counted_as_failures() -> None:
+    from reposmith.agents.verification_coordinator import feature_gate_counts
+
+    assert feature_gate_counts(passed=3, failed=0, collected=6) == (3, 3)
+    assert feature_gate_counts(passed=0, failed=0, collected=6) == (0, 6)
+    assert feature_gate_counts(passed=1, failed=2, collected=6) == (1, 3)
+
+
+def test_oracle_feature_failures_caused_by_the_test_route_to_tests() -> None:
+    from reposmith.agents.verification_coordinator import oracle_feature_retry_target
+
+    abstract = (
+        "E       TypeError: Can't instantiate abstract class Parameter without "
+        "an implementation for abstract methods '_parse_decls', 'add_to_parser'"
+    )
+    constructor = (
+        "E       TypeError: UsageError.__init__() got an unexpected keyword argument 'exit_code'"
+    )
+    solution_bug = "E       TypeError: echo() got multiple values for argument 'nl'"
+    deprecated = (
+        "E       assert not DeprecationWarning(\"'get_text_stream' is deprecated and "
+        "will be removed in Click 9.0.\")"
+    )
+    assert oracle_feature_retry_target(abstract) == "tests"
+    assert oracle_feature_retry_target(constructor) == "tests"
+    assert oracle_feature_retry_target(deprecated) == "tests"
+    assert oracle_feature_retry_target(solution_bug) == "solution"
+
+
+def test_baseline_passing_tests_can_be_identified_and_removed() -> None:
+    from reposmith.agents.verification_coordinator import drop_test_functions, passed_node_ids
+
+    log = (
+        "tests/test_feature_demo.py::test_keep FAILED\n"
+        "tests/test_feature_demo.py::test_drop PASSED [ 50%]\n"
+    )
+    assert passed_node_ids(log) == ["tests/test_feature_demo.py::test_drop"]
+    source = "def test_keep():\n    assert False\n\ndef test_drop():\n    assert True\n"
+    trimmed = drop_test_functions(source, {"test_drop"})
+    assert "def test_keep" in trimmed
+    assert "def test_drop" not in trimmed
+
+
+def test_unicode_or_assertions_are_rejected_as_tautologies() -> None:
+    from reposmith.validation.test_quality import tautological_assert_messages
+
+    weak = 'def test_xss():\n    res = "<"\n    assert "<" not in res or "\\u003c" in res\n'
+    strict = 'def test_xss():\n    res = "\\\\u003c"\n    assert res == "\\\\u003c"\n'
+    assert tautological_assert_messages(weak)
+    assert tautological_assert_messages(strict) == []
+
+
+def test_static_no_network_fallback_is_only_for_fully_closed_policies() -> None:
+    from reposmith.validation.harbor_static_isolation import policies_use_only_no_network
+
+    assert policies_use_only_no_network(["no-network", "no-network"])
+    assert not policies_use_only_no_network(["no-network", "public"])
+    assert not policies_use_only_no_network([])
+
+
+def test_destructive_solution_patches_are_rejected() -> None:
+    rewrite = "--- a/src/pkg.py\n+++ b/src/pkg.py\n" + ("-old\n" * 50) + ("+new\n" * 10)
+    additive = "--- a/src/pkg.py\n+++ b/src/pkg.py\n" + ("-old\n" * 4) + ("+new\n" * 12)
+    with pytest.raises(WorktreeOpError):
+        assert_patch_preserves_existing_code(rewrite)
+    assert_patch_preserves_existing_code(additive)

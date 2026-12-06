@@ -27,7 +27,7 @@ export interface NavItemDef {
 export const PRIMARY_NAV: Array<NavItemDef & { icon: typeof LayoutDashboard }> = [
   { id: "overview", label: "Overview", shortLabel: "Overview", icon: LayoutDashboard },
   { id: "factory", label: "Task Factory", shortLabel: "Factory", icon: Cpu },
-  { id: "proof-lab", label: "Proof Lab", shortLabel: "Proof Lab", icon: FlaskConical, badge: "100%" },
+  { id: "proof-lab", label: "Proof Lab", shortLabel: "Proof Lab", icon: FlaskConical },
   { id: "tasks", label: "Task Explorer", shortLabel: "Tasks", icon: Activity },
   { id: "repository", label: "Repository Intelligence", shortLabel: "Repo Intel", icon: FolderGit2 },
   { id: "runs", label: "Run History", shortLabel: "Runs", icon: History },

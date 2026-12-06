@@ -6,9 +6,26 @@ from pathlib import Path
 
 import pytest
 from reposmith.config import DEFAULT_BASE_COMMIT, DEFAULT_UPSTREAM_URL
-from reposmith.sandbox.git_workspace import GitWorkspaceError, GitWorkspaceManager
+from reposmith.sandbox.git_workspace import (
+    GitWorkspaceError,
+    GitWorkspaceManager,
+    meaningful_status,
+    resolve_workspace_repo,
+)
 
 CLICK_WS = Path(__file__).resolve().parent.parent / "workspaces" / "click"
+
+
+def test_editable_install_artifacts_do_not_make_a_checkout_dirty() -> None:
+    status = "\n".join(
+        [
+            "?? src/markupsafe/_speedups.cp313-win_amd64.pyd",
+            "?? src/markupsafe/__pycache__/__init__.cpython-313.pyc",
+            " M src/markupsafe/__init__.py",
+        ]
+    )
+    assert meaningful_status(status) == " M src/markupsafe/__init__.py"
+    assert meaningful_status("?? src/markupsafe/_speedups.cp313-win_amd64.pyd") == ""
 
 
 def test_rejects_unapproved_repository(tmp_path: Path) -> None:
@@ -29,6 +46,15 @@ def test_rejects_invalid_commit_sha(tmp_path: Path) -> None:
             base_commit="8.5.1",
             workspace_dir=Path("click"),
         )
+
+
+def test_resolve_workspace_repo_prefers_named_checkout(tmp_path: Path) -> None:
+    click = tmp_path / "click"
+    other = tmp_path / "markupsafe"
+    click.mkdir()
+    other.mkdir()
+    assert resolve_workspace_repo(tmp_path, "https://github.com/pallets/click") == click
+    assert resolve_workspace_repo(tmp_path, "https://github.com/pallets/markupsafe") == other
 
 
 def test_rejects_workspace_path_traversal(tmp_path: Path) -> None:

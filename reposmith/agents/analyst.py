@@ -20,12 +20,14 @@ class RepositoryAnalyst:
         workspaces_root: Path,
         workspace_dir: Path,
         cache_root: Path,
+        allow_unapproved: bool = False,
     ) -> None:
         self.upstream_url = upstream_url
         self.base_commit = base_commit
         self.workspaces_root = workspaces_root.resolve()
         self.workspace_dir = workspace_dir
         self.cache_root = cache_root.resolve()
+        self.allow_unapproved = allow_unapproved
 
     def analyze(
         self, *, use_cache: bool = True, max_opportunities: int = 12
@@ -38,6 +40,7 @@ class RepositoryAnalyst:
             cache_root=self.cache_root,
             use_cache=use_cache,
             max_opportunities=max_opportunities,
+            allow_unapproved=self.allow_unapproved,
         )
         comp_summaries = [
             f"{c.component_name}: modules={c.modules}, apis={c.public_api_count}, "
