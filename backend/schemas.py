@@ -153,6 +153,7 @@ class RunStatusView(BaseModel):
     created_at: datetime | None = None
     updated_at: datetime | None = None
     error_message: str | None = None
+    resumable: bool = False
 
 
 class GenerateRunRequest(BaseModel):

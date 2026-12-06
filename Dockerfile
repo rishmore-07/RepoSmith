@@ -19,8 +19,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && git config --system --add safe.directory '*'
+    && rm -rf /var/lib/apt/lists/*
 
 # Docker CLI binary only (no daemon, no privileged container); daemon access requires explicit opt-in override
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker

@@ -18,8 +18,27 @@ class GitWorkspaceError(RuntimeError):
     """Raised when Git ingestion, pinning, or cleanliness verification fails."""
 
 
-def _run_git(args: list[str], *, cwd: Path | None = None) -> str:
-    proc = run_hidden(["git", "-c", "safe.directory=*", *args], cwd=cwd)
+def scoped_safe_directory_args(
+    repo_dir: Path, *, trusted_root: Path | None = None
+) -> list[str]:
+    """Return narrowly scoped ``-c safe.directory=<path>`` flags for one verified repo path."""
+    resolved = (
+        ensure_within_root(trusted_root, repo_dir)
+        if trusted_root is not None
+        else repo_dir.resolve()
+    )
+    return ["-c", f"safe.directory={resolved.as_posix()}"]
+
+
+def _run_git(
+    args: list[str],
+    *,
+    cwd: Path | None = None,
+    safe_repo_dir: Path | None = None,
+) -> str:
+    safe_dir = safe_repo_dir or cwd
+    safe_flags = scoped_safe_directory_args(safe_dir) if safe_dir is not None else []
+    proc = run_hidden(["git", *safe_flags, *args], cwd=cwd)
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip()
         raise GitWorkspaceError(f"git {' '.join(args)} failed: {detail}")
@@ -128,7 +147,13 @@ class GitWorkspaceManager:
         if current_head != commit:
             # Fetch only if commit object is not present locally.
             has_commit = run_hidden(
-                ["git", "-c", "safe.directory=*", "cat-file", "-e", f"{commit}^{{commit}}"],
+                [
+                    "git",
+                    *scoped_safe_directory_args(target_dir, trusted_root=self.workspaces_root),
+                    "cat-file",
+                    "-e",
+                    f"{commit}^{{commit}}",
+                ],
                 cwd=target_dir,
             )
             if has_commit.returncode != 0:

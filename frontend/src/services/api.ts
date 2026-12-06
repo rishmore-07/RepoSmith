@@ -5,7 +5,7 @@ import type {
   RepoInspectResult,
   RunStatusView,
   TaskDetailView,
-} from "./types";
+} from "../types";
 
 async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
   const resp = await fetch(url, {
@@ -18,7 +18,7 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
       const err = (await resp.json()) as { detail?: string };
       if (err.detail) detail = err.detail;
     } catch {
-      // ignore non-json body
+      // ignore non-json error bodies
     }
     throw new Error(detail);
   }
@@ -31,12 +31,16 @@ export const fetchOverview = (): Promise<OverviewResponse> =>
 export const fetchTaskDetail = (slug: string): Promise<TaskDetailView> =>
   apiJson<TaskDetailView>(`/api/tasks/${encodeURIComponent(slug)}`);
 
+export const fetchRuns = (limit = 50): Promise<RunStatusView[]> =>
+  apiJson<RunStatusView[]>(`/api/runs?limit=${encodeURIComponent(String(limit))}`);
+
+export const fetchRunStatus = (runId: string): Promise<RunStatusView> =>
+  apiJson<RunStatusView>(`/api/runs/${encodeURIComponent(runId)}`);
+
 export const startDemoRun = (): Promise<RunStatusView> =>
   apiJson<RunStatusView>("/api/runs/demo", { method: "POST" });
 
-export const startGenerateRun = (
-  payload: GenerateRunRequest
-): Promise<RunStatusView> =>
+export const startGenerateRun = (payload: GenerateRunRequest): Promise<RunStatusView> =>
   apiJson<RunStatusView>("/api/runs/generate", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -56,9 +60,6 @@ export const resumeRun = (
     body: JSON.stringify(payload),
   });
 
-export const fetchRunStatus = (runId: string): Promise<RunStatusView> =>
-  apiJson<RunStatusView>(`/api/runs/${encodeURIComponent(runId)}`);
-
 export const inspectRepository = (payload: {
   upstream_url: string;
   base_commit: string;
@@ -73,11 +74,15 @@ export const inspectRepository = (payload: {
 export const fetchExportSummary = (): Promise<ExportSummaryPayload> =>
   apiJson<ExportSummaryPayload>("/api/export/summary");
 
-export const verifyExportBundle = (
-  runHarbor: boolean
-): Promise<Record<string, unknown>> =>
+export const verifyExportBundle = (runHarbor: boolean): Promise<Record<string, unknown>> =>
   apiJson<Record<string, unknown>>(
     `/api/export/verify?run_harbor=${runHarbor ? "true" : "false"}`,
     { method: "POST" }
   );
 
+export const getTaskDownloadUrl = (slug: string): string =>
+  `/api/tasks/${encodeURIComponent(slug)}/download`;
+
+export const getBenchmarkDownloadUrl = (): string => "/api/export/download";
+
+export const getQualityReportDownloadUrl = (): string => "/api/export/quality-report/download";

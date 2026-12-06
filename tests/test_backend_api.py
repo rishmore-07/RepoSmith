@@ -261,6 +261,47 @@ def test_backend_export_and_offline_demo_run(tmp_path: Path) -> None:
     assert dl.headers["content-type"] == "application/zip"
     assert dl.content[:2] == b"PK"
 
+    task_dl = client.get("/api/tasks/click-exception-structured-payload/download")
+    assert task_dl.status_code == 200
+    assert task_dl.headers["content-type"] == "application/zip"
+    assert task_dl.content[:2] == b"PK"
+
+    runs_dir = out_dir / "runs"
+    (runs_dir / "run-stale").mkdir(parents=True, exist_ok=True)
+    (runs_dir / "run-stale" / "manifest.json").write_text(
+        json.dumps(
+            {
+                "run_id": "run-stale",
+                "status": "running",
+                "max_tasks": 5,
+                "accepted_task_ids": ["a"],
+                "rejected_task_ids": [],
+                "budget": {"spent_tokens": 1200, "calls_made": 3},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (runs_dir / "run-done").mkdir(parents=True, exist_ok=True)
+    (runs_dir / "run-done" / "manifest.json").write_text(
+        json.dumps(
+            {
+                "run_id": "run-done",
+                "status": "completed",
+                "max_tasks": 1,
+                "accepted_task_ids": ["b"],
+                "rejected_task_ids": [],
+                "budget": {"spent_tokens": 900, "calls_made": 2},
+            }
+        ),
+        encoding="utf-8",
+    )
+    listed = {r["run_id"]: r for r in client.get("/api/runs").json()}
+    assert listed["run-stale"]["status"] == "interrupted"
+    assert listed["run-stale"]["is_active"] is False
+    assert listed["run-stale"]["resumable"] is True
+    assert listed["run-done"]["status"] == "completed"
+    assert listed["run-done"]["resumable"] is False
+
     demo_resp = client.post("/api/runs/demo")
     assert demo_resp.status_code == 200
     demo = demo_resp.json()

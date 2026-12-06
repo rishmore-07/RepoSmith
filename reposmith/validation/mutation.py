@@ -24,6 +24,7 @@ from harbor.models.task.config import TaskConfig
 from pydantic import BaseModel, Field
 
 from reposmith.agents.worktree_ops import parse_pytest_counts, resolve_click_test_python
+from reposmith.sandbox.git_workspace import scoped_safe_directory_args
 from reposmith.sandbox.subprocess_utils import run_hidden, subprocess_creationflags
 from reposmith.schemas import ensure_within_root
 
@@ -609,8 +610,17 @@ def _prepare_isolated_tree(repo_dir: Path, base_commit: str, dest_dir: Path) -> 
     tar_path = dest_dir / "_archive.tar"
     dest_dir.mkdir(parents=True, exist_ok=True)
     archive_paths = ["src", "pyproject.toml"]
+    safe_flags = scoped_safe_directory_args(repo_dir)
     has_conftest = run_hidden(
-        ["git", "-C", str(repo_dir), "cat-file", "-e", f"{base_commit}:tests/conftest.py"],
+        [
+            "git",
+            *safe_flags,
+            "-C",
+            str(repo_dir),
+            "cat-file",
+            "-e",
+            f"{base_commit}:tests/conftest.py",
+        ],
         timeout_sec=10.0,
     )
     if has_conftest.returncode == 0:
@@ -618,6 +628,7 @@ def _prepare_isolated_tree(repo_dir: Path, base_commit: str, dest_dir: Path) -> 
     proc = run_hidden(
         [
             "git",
+            *safe_flags,
             "-C",
             str(repo_dir),
             "archive",

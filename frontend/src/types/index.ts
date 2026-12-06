@@ -1,3 +1,17 @@
+export type ThemeMode = "light" | "dark";
+
+export type PageId =
+  | "overview"
+  | "factory"
+  | "proof-lab"
+  | "tasks"
+  | "repository"
+  | "runs"
+  | "reports"
+  | "exports"
+  | "settings"
+  | "help";
+
 export interface DockerStatusInfo {
   connected: boolean;
   info: string;
@@ -155,6 +169,7 @@ export interface RunStatusView {
   created_at: string | null;
   updated_at: string | null;
   error_message: string | null;
+  resumable: boolean;
 }
 
 export interface OverviewResponse {
@@ -188,6 +203,14 @@ export interface GenerateRunRequest {
   avoid_existing: boolean;
 }
 
+export interface ModuleImportEdge {
+  source_module: string;
+  target_module: string;
+  imported_names?: string[];
+  is_relative?: boolean;
+  is_type_checking_only?: boolean;
+}
+
 export interface RepoInspectResult {
   snapshot: Record<string, unknown>;
   package_name: string;
@@ -199,6 +222,7 @@ export interface RepoInspectResult {
     module_name: string;
     file_path: string;
     symbol_count: number;
+    imports?: Array<ModuleImportEdge | string>;
   }>;
   public_apis: Array<{
     public_name: string;
@@ -217,6 +241,11 @@ export interface RepoInspectResult {
   }>;
 }
 
+export interface ExportFileEntry {
+  path: string;
+  size_bytes: number;
+}
+
 export interface ExportSummaryPayload {
   quality_report: Record<string, unknown>;
   quality_markdown: string;
@@ -226,5 +255,5 @@ export interface ExportSummaryPayload {
   archive_exists: boolean;
   archive_size_bytes: number;
   archive_name: string;
+  export_files?: ExportFileEntry[];
 }
-

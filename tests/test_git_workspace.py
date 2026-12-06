@@ -37,7 +37,9 @@ def test_rejects_workspace_path_traversal(tmp_path: Path) -> None:
         mgr.resolve_workspace_path(Path("../outside"))
 
 
-def test_run_git_passes_safe_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_run_git_passes_scoped_safe_directory(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     import subprocess
 
     from reposmith.sandbox import git_workspace
@@ -51,7 +53,9 @@ def test_run_git_passes_safe_directory(monkeypatch: pytest.MonkeyPatch, tmp_path
     monkeypatch.setattr(git_workspace, "run_hidden", _fake_run_hidden)
     out = git_workspace._run_git(["status"], cwd=tmp_path)
     assert out == "ok"
-    assert seen == [["git", "-c", "safe.directory=*", "status"]]
+    expected_flag = f"safe.directory={tmp_path.resolve().as_posix()}"
+    assert seen == [["git", "-c", expected_flag, "status"]]
+    assert "safe.directory=*" not in seen[0]
 
 
 @pytest.mark.skipif(not (CLICK_WS / ".git").exists(), reason="Click workspace not cloned")

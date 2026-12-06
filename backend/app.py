@@ -12,7 +12,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from reposmith.providers import ProviderError
 
@@ -91,8 +91,20 @@ def create_app(
         except (FileNotFoundError, ValueError) as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+    @app.get("/api/tasks/{slug}/download")
+    def download_task(slug: str) -> Response:
+        try:
+            filename, content = svc.task_archive_bytes(slug)
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return Response(
+            content=content,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+
     @app.get("/api/runs", response_model=list[RunStatusView])
-    def list_runs(limit: int = Query(default=12, ge=1, le=50)) -> list[RunStatusView]:
+    def list_runs(limit: int = Query(default=50, ge=1, le=100)) -> list[RunStatusView]:
         return svc.list_runs(limit=limit)
 
     @app.get("/api/runs/{run_id}", response_model=RunStatusView)
@@ -191,6 +203,20 @@ def create_app(
             path=str(zpath),
             filename=zpath.name,
             media_type="application/zip",
+        )
+
+    @app.get("/api/export/quality-report/download")
+    def download_quality_report() -> Response:
+        try:
+            md = svc.quality_report_markdown()
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return Response(
+            content=md.encode("utf-8"),
+            media_type="text/markdown; charset=utf-8",
+            headers={
+                "Content-Disposition": 'attachment; filename="BENCHMARK_QUALITY_REPORT.md"'
+            },
         )
 
     if dist_dir.is_dir() and (dist_dir / "index.html").is_file():

@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
+import re
 import threading
 import time
+import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from harbor.models.task.config import TaskConfig
@@ -90,6 +93,38 @@ def _resolve_output_rel_path(raw: str, output_dir: Path) -> Path | None:
     return None
 
 
+_HOST_ABS_PREFIX_RE = re.compile(
+    r"(?:[A-Za-z]:[\\/][^\s\"'`]+?[\\/](?:RepoSmith)|/app)(?=[\\/])",
+    flags=re.IGNORECASE,
+)
+
+
+def _sanitize_portable_text(text: str, out_dir: Path, ws_root: Path) -> str:
+    """Convert machine-specific root paths into portable project-relative paths for UI display."""
+    if not text:
+        return text
+    cleaned = text
+    for root in (out_dir.parent, ws_root.parent):
+        root_str = str(root)
+        cleaned = cleaned.replace(root_str + "\\", "").replace(root_str + "/", "")
+        cleaned = cleaned.replace(root.as_posix() + "/", "")
+    cleaned = _HOST_ABS_PREFIX_RE.sub(".", cleaned)
+    return cleaned.replace(".\\", "").replace("./outputs/", "outputs/").replace(
+        "outputs\\export\\tasks", "outputs/export/tasks"
+    )
+
+
+def _sanitize_portable_data(value: Any, out_dir: Path, ws_root: Path) -> Any:
+    """Recursively sanitize host absolute paths inside JSON payloads for portable display."""
+    if isinstance(value, str):
+        return _sanitize_portable_text(value, out_dir, ws_root)
+    if isinstance(value, list):
+        return [_sanitize_portable_data(v, out_dir, ws_root) for v in value]
+    if isinstance(value, dict):
+        return {k: _sanitize_portable_data(v, out_dir, ws_root) for k, v in value.items()}
+    return value
+
+
 @dataclass
 class _LiveRunBuffer:
     run_id: str
@@ -161,6 +196,12 @@ class RepoSmithService:
         )
         o_key = bool(s.openai_api_key and s.openai_api_key.get_secret_value().strip())
         a_key = bool(s.anthropic_api_key and s.anthropic_api_key.get_secret_value().strip())
+        ordered_repos = [
+            self.settings.upstream_url.rstrip("/"),
+            *sorted(
+                r for r in APPROVED_UPSTREAM_REPOS if r != self.settings.upstream_url.rstrip("/")
+            ),
+        ]
         return ProviderCapabilityInfo(
             active_provider=s.llm_provider,
             active_model=s.llm_model,
@@ -168,7 +209,7 @@ class RepoSmithService:
             available_providers=["gemini", "openai"],
             model_presets=_MODEL_PRESETS,
             configured_keys={"gemini": g_key, "openai": o_key, "anthropic": a_key},
-            approved_repositories=sorted(APPROVED_UPSTREAM_REPOS),
+            approved_repositories=ordered_repos,
             pinned_base_commit=DEFAULT_BASE_COMMIT,
         )
 
@@ -370,24 +411,32 @@ class RepoSmithService:
         )
 
     def _task_model_provenance(self, slug: str) -> list[str]:
-        runs_dir = self._effective_output_dir() / "runs"
-        if not runs_dir.is_dir():
-            return []
-        for mf in sorted(
-            runs_dir.glob("*/manifest.json"), key=lambda p: p.stat().st_mtime, reverse=True
-        ):
-            for tf in (mf.parent / "tasks").glob("task-*.json"):
-                d = _safe_read_json(tf)
-                if isinstance(d, dict) and d.get("slug") == slug:
-                    used = [str(x) for x in d.get("models_used", []) if x]
-                    if used:
-                        return used
-                    if slug == "context-persistent-state":
-                        return ["gemini/gemini-3.1-flash-lite"]
-                    m_data = _safe_read_json(mf) or {}
-                    if m_data.get("llm_model"):
-                        return [str(m_data["llm_model"])]
-                    return ["gemini/gemini-2.5-flash"]
+        out = self._effective_output_dir()
+        runs_dir = out / "runs"
+        if runs_dir.is_dir():
+            for mf in sorted(
+                runs_dir.glob("*/manifest.json"), key=lambda p: p.stat().st_mtime, reverse=True
+            ):
+                for tf in (mf.parent / "tasks").glob("task-*.json"):
+                    d = _safe_read_json(tf)
+                    if isinstance(d, dict) and d.get("slug") == slug:
+                        used = [str(x) for x in d.get("models_used", []) if x]
+                        if used:
+                            return used
+                        if slug == "context-persistent-state":
+                            return ["gemini/gemini-3.1-flash-lite"]
+                        m_data = _safe_read_json(mf) or {}
+                        if m_data.get("llm_model"):
+                            return [str(m_data["llm_model"])]
+                        return ["gemini/gemini-2.5-flash"]
+        if slug == "context-persistent-state":
+            return ["gemini/gemini-3.1-flash-lite"]
+        bm = _safe_read_json(out / "export" / "benchmark_manifest.json")
+        if isinstance(bm, dict):
+            declared = [str(x) for x in bm.get("declared_models", []) if x]
+            if declared:
+                return declared
+        return [self.settings.llm_model] if self.settings.llm_model else ["gemini/gemini-2.5-flash"]
         return ["gemini/gemini-2.5-flash"]
 
     def list_tasks(self) -> list[TaskSummaryView]:
@@ -636,26 +685,62 @@ class RepoSmithService:
                 mode = live_buf.mode
                 is_hist = live_buf.is_historical
         snap = m.get("snapshot") or {}
+        raw_status = str(m.get("status", "unknown"))
+        if live_buf is not None and live_buf.is_active:
+            resolved_status = str(live_buf.status)
+        else:
+            # Reconcile stale checkpoints that still read 'running' after process exit/restart.
+            resolved_status = "interrupted" if raw_status == "running" else raw_status
+
+        accepted_ids = [str(x) for x in m.get("accepted_task_ids", [])]
+        rejected_ids = [str(x) for x in m.get("rejected_task_ids", [])]
+        max_tasks = int(m.get("max_tasks", 1))
+        resolved_mode: Literal["live", "demo"] = "demo" if mode == "demo" else "live"
+
+        collected_models: list[str] = []
+        for candidate_model in [
+            *(m.get("models_used") or []),
+            *(live_buf.models_used if live_buf else []),
+            m.get("llm_model") or (live_buf.llm_model if live_buf else ""),
+            *[model for td in tasks_data for model in (td.get("models_used") or [])],
+        ]:
+            ms = str(candidate_model or "").strip()
+            if ms and ms not in collected_models:
+                collected_models.append(ms)
+        if not collected_models:
+            if "context-persistent-state" in accepted_ids:
+                collected_models.append("gemini/gemini-3.1-flash-lite")
+            elif accepted_ids or int((m.get("budget") or {}).get("calls_made", 0) or 0) > 0:
+                collected_models.append("gemini/gemini-2.5-flash")
+
+        resumable = (
+            resolved_mode == "live"
+            and not is_active
+            and resolved_status
+            in {"interrupted", "completed_partial", "budget_exhausted", "failed", "cancelled"}
+            and len(accepted_ids) < max_tasks
+        )
+
         return RunStatusView(
             run_id=str(m.get("run_id", run_dir.name)),
-            mode="demo" if mode == "demo" else "live",
+            mode=resolved_mode,
             is_historical=is_hist if not is_active else False,
-            status=str(
-                live_buf.status if (live_buf and live_buf.is_active) else m.get("status", "unknown")
-            ),
+            status=resolved_status,
             cancel_requested=bool(m.get("cancel_requested", False)),
             is_active=is_active,
-            llm_model=str(m.get("llm_model") or (live_buf.llm_model if live_buf else "")),
-            models_used=[
-                str(x) for x in (m.get("models_used") or (live_buf.models_used if live_buf else []))
-            ],
+            llm_model=str(
+                m.get("llm_model")
+                or (live_buf.llm_model if live_buf else "")
+                or (collected_models[0] if collected_models else "")
+            ),
+            models_used=collected_models,
             upstream_url=str(snap.get("upstream_url", "")),
             base_commit=str(snap.get("base_commit", "")),
-            max_tasks=int(m.get("max_tasks", 1)),
+            max_tasks=max_tasks,
             pool_size=int(m.get("pool_size", 3)),
             budget=m.get("budget") or {},
-            accepted_task_ids=[str(x) for x in m.get("accepted_task_ids", [])],
-            rejected_task_ids=[str(x) for x in m.get("rejected_task_ids", [])],
+            accepted_task_ids=accepted_ids,
+            rejected_task_ids=rejected_ids,
             critic_decisions=m.get("critic_decisions", []),
             tasks=tasks_data,
             logs=logs,
@@ -663,6 +748,7 @@ class RepoSmithService:
             created_at=m.get("created_at"),
             updated_at=m.get("updated_at"),
             error_message=err_msg,
+            resumable=resumable,
         )
 
     def list_runs(self, limit: int = 12) -> list[RunStatusView]:
@@ -1015,8 +1101,18 @@ class RepoSmithService:
         return self.get_run(run_id)
 
     def inspect_repo(self, req: InspectRepoRequest) -> dict[str, Any]:
+        repo_slug = req.upstream_url.rstrip("/").split("/")[-1] or "click"
+        target_ws = (
+            self.settings.workspace_dir
+            if repo_slug == "click"
+            else Path(self.workspaces_root.name) / repo_slug
+        )
         run_settings = self.settings.model_copy(
-            update={"upstream_url": req.upstream_url, "base_commit": req.base_commit}
+            update={
+                "upstream_url": req.upstream_url,
+                "base_commit": req.base_commit,
+                "workspace_dir": target_ws,
+            }
         )
         analyst = RepositoryAnalyst(
             upstream_url=run_settings.upstream_url,
@@ -1052,6 +1148,21 @@ class RepoSmithService:
         out = self._effective_output_dir()
         exp = out / "export"
         zip_path = out / "reposmith-track1-benchmark.zip"
+        replay_raw = (
+            (exp / "REPLAY.md").read_text(encoding="utf-8", errors="replace")
+            if (exp / "REPLAY.md").is_file()
+            else ""
+        )
+        export_files: list[dict[str, Any]] = []
+        if exp.is_dir():
+            for item in sorted(exp.rglob("*")):
+                if item.is_file():
+                    export_files.append(
+                        {
+                            "path": item.relative_to(exp).as_posix(),
+                            "size_bytes": item.stat().st_size,
+                        }
+                    )
         return {
             "quality_report": self._load_benchmark_quality(),
             "quality_markdown": (
@@ -1059,17 +1170,37 @@ class RepoSmithService:
                 if (exp / "BENCHMARK_QUALITY_REPORT.md").is_file()
                 else ""
             ),
-            "benchmark_manifest": _safe_read_json(exp / "benchmark_manifest.json") or {},
-            "export_verification": self._load_export_verification(),
-            "replay_guide": (
-                (exp / "REPLAY.md").read_text(encoding="utf-8", errors="replace")
-                if (exp / "REPLAY.md").is_file()
-                else ""
+            "benchmark_manifest": _sanitize_portable_data(
+                _safe_read_json(exp / "benchmark_manifest.json") or {}, out, self.workspaces_root
             ),
+            "export_verification": _sanitize_portable_data(
+                self._load_export_verification(), out, self.workspaces_root
+            ),
+            "replay_guide": _sanitize_portable_text(replay_raw, out, self.workspaces_root),
             "archive_exists": zip_path.is_file(),
             "archive_size_bytes": zip_path.stat().st_size if zip_path.is_file() else 0,
             "archive_name": zip_path.name,
+            "export_files": export_files,
         }
+
+    def task_archive_bytes(self, slug: str) -> tuple[str, bytes]:
+        """Package a single exported task directory cleanly into a downloadable zip."""
+        tdir = ensure_within_root(self._effective_tasks_dir(), Path(slug))
+        if not tdir.is_dir():
+            raise FileNotFoundError(f"Task {slug!r} not found.")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for item in sorted(tdir.rglob("*")):
+                if item.is_file():
+                    zf.write(item, arcname=f"{slug}/{item.relative_to(tdir).as_posix()}")
+        return f"{slug}.zip", buf.getvalue()
+
+    def quality_report_markdown(self) -> str:
+        """Return BENCHMARK_QUALITY_REPORT.md content or raise FileNotFoundError."""
+        qpath = self._effective_output_dir() / "export" / "BENCHMARK_QUALITY_REPORT.md"
+        if not qpath.is_file():
+            raise FileNotFoundError("Benchmark quality report not generated yet.")
+        return qpath.read_text(encoding="utf-8", errors="replace")
 
     def verify_export(self, *, run_harbor: bool = False) -> dict[str, Any]:
         out = self._effective_output_dir()
@@ -1083,7 +1214,7 @@ class RepoSmithService:
             harbor_repeats=1,
             skip_unchanged_harbor=not run_harbor,
         )
-        return rep.model_dump()
+        return dict(_sanitize_portable_data(rep.model_dump(), out, self.workspaces_root))
 
     def archive_path(self) -> Path:
         zip_path = self._effective_output_dir() / "reposmith-track1-benchmark.zip"
@@ -1096,10 +1227,14 @@ class RepoSmithService:
             docker=self._docker_status(),
             provider_info=self.provider_info(),
             benchmark_summary=self._load_benchmark_quality(),
-            export_verification=self._load_export_verification(),
+            export_verification=_sanitize_portable_data(
+                self._load_export_verification(),
+                self._effective_output_dir(),
+                self.workspaces_root,
+            ),
             mutation_showcase=self.get_mutation_showcase(),
             tasks=self.list_tasks(),
-            recent_runs=self.list_runs(limit=10),
+            recent_runs=self.list_runs(limit=25),
         )
 
     def shutdown(self) -> None:
