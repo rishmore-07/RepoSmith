@@ -33,10 +33,10 @@ jobs:
         run: harbor --version
 
       - name: Lint with ruff
-        run: ruff check reposmith tests
+        run: ruff check reposmith backend scripts tests
 
       - name: Type-check with mypy
-        run: mypy reposmith tests
+        run: mypy reposmith backend scripts tests
 
       - name: Run unit tests (excluding Docker tests)
         run: pytest -m "not docker"

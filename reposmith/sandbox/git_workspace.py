@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import tomllib
 from pathlib import Path
@@ -18,7 +19,7 @@ class GitWorkspaceError(RuntimeError):
 
 
 def _run_git(args: list[str], *, cwd: Path | None = None) -> str:
-    proc = run_hidden(["git", *args], cwd=cwd)
+    proc = run_hidden(["git", "-c", "safe.directory=*", *args], cwd=cwd)
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip()
         raise GitWorkspaceError(f"git {' '.join(args)} failed: {detail}")
@@ -105,6 +106,19 @@ class GitWorkspaceManager:
 
         if not allow_dirty:
             dirty = _run_git(["status", "--porcelain"], cwd=target_dir)
+            if dirty and os.name != "nt":
+                # Cross-OS container bind mounts from Windows checkouts report CRLF/filemode noise.
+                dirty = _run_git(
+                    [
+                        "-c",
+                        "core.filemode=false",
+                        "-c",
+                        "core.autocrlf=true",
+                        "status",
+                        "--porcelain",
+                    ],
+                    cwd=target_dir,
+                )
             if dirty:
                 raise GitWorkspaceError(
                     f"Workspace {target_dir} is dirty; refusing to mutate:\n{dirty}"
@@ -114,7 +128,8 @@ class GitWorkspaceManager:
         if current_head != commit:
             # Fetch only if commit object is not present locally.
             has_commit = run_hidden(
-                ["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=target_dir
+                ["git", "-c", "safe.directory=*", "cat-file", "-e", f"{commit}^{{commit}}"],
+                cwd=target_dir,
             )
             if has_commit.returncode != 0:
                 _run_git(["fetch", "--tags", "origin"], cwd=target_dir)
